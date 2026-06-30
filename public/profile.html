@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户中心 - 传思记·新传记忆站</title>
+<link rel="stylesheet" href="/assets/design-system.css">
+<style>
+body{font-family:var(--font);background:var(--c-bg);color:var(--c-text);min-height:100vh;margin:0}
+.header{background:linear-gradient(135deg,var(--c-primary),var(--c-primary-2));color:#fff;padding:24px 0;text-align:center}
+.header h1{font-size:24px;margin:0}
+.wrap{max-width:720px;margin:20px auto;padding:0 16px}
+.user-info{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--c-primary),var(--c-primary-3));color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}
+.name{font-size:20px;font-weight:700;color:var(--c-primary)}
+.level{font-size:13px;color:var(--c-warn);font-weight:600}
+.xp-text{font-size:12px;color:var(--c-text-muted);margin-top:4px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.stat-box{background:#f8f9fb;border-radius:10px;padding:14px;text-align:center}
+.stat-box .val{font-size:26px;font-weight:700;color:var(--c-primary)}
+.stat-box:nth-child(2) .val{color:var(--c-success)}
+.stat-box:nth-child(3) .val{color:var(--c-accent)}
+.stat-box .lbl{font-size:12px;color:var(--c-text-muted);margin-top:2px}
+.ch-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--c-bg);font-size:14px}
+.ch-row:last-child{border-bottom:none}
+.ch-name{flex:1}
+.ch-bar-wrap{flex:2;margin:0 12px}
+.ch-bar-bg{background:#e0e6ed;border-radius:6px;height:6px;overflow:hidden}
+.ch-bar-fill{height:100%;background:linear-gradient(90deg,var(--c-primary),var(--c-primary-3));border-radius:6px}
+.ch-rate{color:var(--c-primary);font-weight:600;min-width:40px;text-align:right;font-size:13px}
+.record-item{background:#f8f9fb;border-radius:10px;padding:14px;margin-bottom:10px;font-size:14px;line-height:1.6}
+.record-item .r-time{font-size:12px;color:#aaa;float:right}
+.r-correct{color:var(--c-success);font-weight:600}
+.r-wrong{color:var(--c-accent);font-weight:600}
+.empty{text-align:center;color:#aaa;padding:30px 0;font-size:14px}
+.btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.nav-user{color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+@media(max-width:500px){.stat-grid{grid-template-columns:1fr 1fr}.user-info{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<nav class="ds-nav">
+  <a href="/index.html" class="ds-nav__logo">传思记</a>
+  <ul class="ds-nav__links">
+    <li><a href="/communication.html">传播学</a></li>
+    <li><a href="/china-news.html">中新史</a></li>
+    <li><a href="/foreign-news.html">外新史</a></li>
+    <li><a href="/cross-culture.html">跨文化</a></li>
+    <li><a href="/essay.html">论述题</a></li>
+    <li><a href="/exercise.html">刷题</a></li>
+    <li><a href="/real-exam.html">真题</a></li>
+  </ul>
+  <div class="ds-nav__right" id="navRight"></div>
+</nav>
+<div class="header"><h1>用户中心</h1></div>
+
+<div class="wrap ds-stack" id="app">
+  <div class="ds-card" id="userCard"></div>
+  <div class="ds-card" id="statsCard"></div>
+  <div class="ds-card" id="recordsCard"></div>
+  <div class="btn-row">
+    <a class="ds-btn ds-btn--outline" href="/exercise.html">去刷题</a>
+    <button class="ds-btn ds-btn--danger" onclick="clearData()">清除学习数据</button>
+    <button class="ds-btn ds-btn--ghost" onclick="doLogout()">退出登录</button>
+  </div>
+</div>
+
+<script src="/assets/app.js"></script>
+<script>
+var USERS_KEY='chuansiji_users';
+var RECORDS_PREFIX='chuansiji_records_';
+function getSession(){return App.getSession();}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function saveUsers(u){localStorage.setItem(USERS_KEY,JSON.stringify(u))}
+function getRecords(){var s=getSession();if(!s)return[];try{return JSON.parse(localStorage.getItem(RECORDS_PREFIX+s.username))||[]}catch(e){return[]}}
+
+function updateNav(){
+  var s=getSession();var nav=document.getElementById('navRight');
+  if(s){var u=getUsers()[s.username]||{level:1};
+    nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span class="ds-badge ds-badge--warn">Lv.'+(u.level||1)+'</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="doLogout()">退出</button></div>';
+  }else{nav.innerHTML='<a class="ds-btn ds-btn--primary ds-btn--sm" href="/auth.html">登录/注册</a>';}
+}
+
+function render(){
+  var session=getSession();
+  var user=getUsers()[session.username]||{level:1,xp:0};
+  var xpNeeded=(user.level||1)*100;
+  var xpPct=Math.min(100,Math.round((user.xp||0)/xpNeeded*100));
+  var records=getRecords();
+  var totalDone=records.length;
+  var totalRight=records.filter(function(r){return r.correct}).length;
+  var rate=totalDone>0?Math.round(totalRight/totalDone*100):0;
+
+  document.getElementById('userCard').innerHTML='<div class="ds-card__title">个人信息</div>'+
+    '<div class="user-info"><div class="avatar">'+session.username.charAt(0).toUpperCase()+'</div>'+
+    '<div><div class="name">'+session.username+'</div><div class="level">Lv.'+(user.level||1)+' 新传学徒</div></div></div>'+
+    '<div class="ds-progress"><div class="ds-progress__fill" style="width:'+xpPct+'%"></div></div>'+
+    '<div class="xp-text">经验值 '+(user.xp||0)+'/'+xpNeeded+'（刷对1题+5经验）</div>';
+
+  var chStats={};
+  records.forEach(function(r){var ch=r.chapter||'未知';if(!chStats[ch])chStats[ch]={done:0,right:0};chStats[ch].done++;if(r.correct)chStats[ch].right++;});
+  var chHtml='';
+  for(var ch in chStats){var cr=Math.round(chStats[ch].right/chStats[ch].done*100);
+    chHtml+='<div class="ch-row"><span class="ch-name">'+ch+'</span><div class="ch-bar-wrap"><div class="ch-bar-bg"><div class="ch-bar-fill" style="width:'+cr+'%"></div></div></div><span class="ch-rate">'+cr+'%</span></div>';}
+
+  document.getElementById('statsCard').innerHTML='<div class="ds-card__title">刷题统计</div>'+
+    '<div class="stat-grid"><div class="stat-box"><div class="val">'+totalDone+'</div><div class="lbl">总做题数</div></div>'+
+    '<div class="stat-box"><div class="val">'+totalRight+'</div><div class="lbl">答对数</div></div>'+
+    '<div class="stat-box"><div class="val">'+rate+'%</div><div class="lbl">正确率</div></div></div>'+
+    (chHtml?'<h3 style="font-size:14px;color:#888;margin:16px 0 8px">各章节正确率</h3>'+chHtml:'<div class="empty">暂无刷题数据，快去刷题吧！</div>');
+
+  var recent=records.slice(-20).reverse();
+  var rHtml='<div class="ds-card__title">最近答题记录</div>';
+  if(!recent.length)rHtml+='<div class="empty">还没有答题记录</div>';
+  else recent.forEach(function(r){
+    var label=r.correct?'<span class="r-correct">正确</span>':'<span class="r-wrong">错误</span>';
+    rHtml+='<div class="record-item"><span class="r-time">'+new Date(r.time).toLocaleString('zh-CN')+'</span>'+label+' · '+(r.chapter||'')+' · '+String(r.question||'').slice(0,30)+'...</div>';
+  });
+  document.getElementById('recordsCard').innerHTML=rHtml;
+}
+
+async function clearData(){
+  if(!confirm('确定要清除所有刷题数据吗？此操作不可撤销！'))return;
+  var s=getSession();
+  localStorage.removeItem('exercise_stats');
+  if(s)localStorage.removeItem(RECORDS_PREFIX+s.username);
+  var users=getUsers();
+  if(s&&users[s.username]){users[s.username].xp=0;users[s.username].level=1;users[s.username].totalDone=0;users[s.username].totalRight=0;saveUsers(users);}
+  await App.syncUp(false);
+  location.reload();
+}
+
+function doLogout(){App.logout();window.location.href='/index.html';}
+
+(async function(){
+  if(!App.token()){window.location.href='/auth.html';return;}
+  try{await App.syncUp(false);}catch(e){}
+  try{await App.pullAndStore(App.token());}catch(e){}
+  updateNav();
+  render();
+})();
+</script>
+</body>
+</html>

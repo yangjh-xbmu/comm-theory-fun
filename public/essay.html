@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/app.js"></script>
+<title>论述题框架 - 传思记·新传记忆站</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f0f4f8;color:#333;min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* 导航 */
+.header{background:linear-gradient(135deg,#0f3460,#16213e);color:#fff;padding:16px 0;position:sticky;top:0;z-index:99}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 20px;flex-wrap:wrap;gap:8px}
+.logo{font-size:1.4rem;font-weight:700;cursor:pointer}
+.logo a{color:#fff}
+.nav-list{display:flex;gap:1.2rem;list-style:none;flex-wrap:wrap}
+.nav-list a{color:#ddd;font-size:.9rem;transition:.2s}
+.nav-list a:hover,.nav-list a.active{color:#4fc3f7}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-btn{padding:6px 16px;border-radius:8px;font-size:14px;cursor:pointer;border:none;font-weight:600;transition:.2s;text-decoration:none}
+.btn-login{background:#4fc3f7;color:#0f3460}
+.btn-login:hover{background:#81d4fa}
+.nav-user{color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+.btn-logout{background:transparent;color:#ccc;border:1px solid #666;font-size:12px;padding:4px 10px}
+.btn-logout:hover{color:#e94560;border-color:#e94560}
+.btn-profile{color:#4fc3f7;font-size:12px}
+.btn-profile:hover{text-decoration:underline}
+
+/* 横幅 */
+.banner{background:linear-gradient(135deg,#0f3460,#1a5276);color:#fff;text-align:center;padding:48px 20px 36px;position:relative;overflow:hidden}
+.banner::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#e94560,#f5a623,#0f3460)}
+.banner h1{font-size:1.8rem;margin-bottom:8px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+.banner p{font-size:.95rem;opacity:.85;line-height:1.6}
+
+/* 主体 */
+.container{max-width:900px;margin:24px auto;padding:0 16px 60px}
+
+/* 进阶路径 */
+.path-bar{display:flex;gap:0;margin-bottom:28px;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(15,52,96,.1)}
+.path-step{flex:1;padding:14px 10px;text-align:center;font-size:.85rem;font-weight:600;cursor:pointer;transition:.3s;position:relative}
+.path-step:nth-child(1){background:#0f3460;color:#fff}
+.path-step:nth-child(2){background:#1a5276;color:#e0e0e0}
+.path-step:nth-child(3){background:#27ae60;color:#fff}
+.path-step.active{transform:scale(1.05);box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:2}
+.path-step .step-icon{font-size:1.4rem;display:block;margin-bottom:4px}
+.path-step .step-sub{font-size:.72rem;opacity:.8;font-weight:400}
+
+/* 题型标签 */
+.type-tabs{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.type-tab{padding:10px 20px;border-radius:10px;background:#fff;border:2px solid #e0e6ed;cursor:pointer;font-size:.9rem;font-weight:600;color:#555;transition:.2s}
+.type-tab:hover{border-color:#0f3460;color:#0f3460}
+.type-tab.active{background:#0f3460;color:#fff;border-color:#0f3460}
+.type-tab .tab-count{font-size:.75rem;opacity:.7;margin-left:4px}
+
+/* 题目卡片 */
+.essay-card{background:#fff;border-radius:14px;padding:28px;margin-bottom:24px;box-shadow:0 2px 12px rgba(15,52,96,.07);border-left:5px solid #0f3460}
+.essay-card .q-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.essay-card .q-title{font-size:1.05rem;font-weight:700;color:#1a1a2e;line-height:1.6;flex:1}
+.essay-card .q-tags{display:flex;gap:6px;flex-wrap:wrap}
+.q-tag{font-size:.72rem;padding:3px 10px;border-radius:20px;font-weight:600}
+.q-tag.type-tag{background:rgba(15,52,96,.1);color:#0f3460}
+.q-tag.freq-tag{background:rgba(233,69,96,.1);color:#e94560}
+.q-tag.theory-tag{background:rgba(39,174,96,.1);color:#27ae60}
+
+/* 学者视角提示 */
+.scholar-tip{background:linear-gradient(135deg,#f8f9fb,#eef3f8);border-radius:10px;padding:16px 18px;margin-bottom:18px;border-left:4px solid #f5a623;font-size:.88rem;line-height:1.7;color:#444}
+.scholar-tip .tip-label{font-weight:700;color:#f5a623;margin-right:6px}
+
+/* 框架结构（免费可见） */
+.framework{margin-bottom:0}
+.framework-title{font-size:.95rem;font-weight:700;color:#0f3460;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.framework-steps{counter-reset:step}
+.f-step{counter-increment:step;padding:12px 16px;margin-bottom:8px;background:#f8f9fb;border-radius:10px;border-left:3px solid #0f3460;position:relative}
+.f-step::before{content:counter(step);position:absolute;left:-14px;top:12px;background:#0f3460;color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}
+.f-step .step-name{font-weight:700;color:#1a1a2e;font-size:.92rem;margin-bottom:4px}
+.f-step .step-hint{font-size:.82rem;color:#888}
+
+/* 付费锁定区域 */
+.locked-section{margin-top:18px;border-top:2px dashed #e0e6ed;padding-top:18px;position:relative}
+.locked-section.unlocked{border-top-color:#27ae60}
+.locked-label{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.locked-label .lock-icon{font-size:1rem}
+.locked-label .lock-text{font-size:.85rem;font-weight:600;color:#e94560}
+.unlocked .locked-label .lock-text{color:#27ae60}
+
+/* 踩分点 */
+.score-points{margin-bottom:16px}
+.score-title{font-size:.88rem;font-weight:700;color:#27ae60;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.score-item{padding:8px 14px;margin-bottom:6px;background:#eafaf1;border-radius:8px;font-size:.85rem;line-height:1.6;border-left:3px solid #27ae60}
+.score-item .kw{font-weight:700;color:#27ae60}
+
+/* 学术表达升级 */
+.expr-upgrade{margin-bottom:16px}
+.expr-title{font-size:.88rem;font-weight:700;color:#0f3460;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.expr-pair{display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.expr-before,.expr-after{flex:1;min-width:200px;padding:10px 14px;border-radius:8px;font-size:.84rem;line-height:1.6}
+.expr-before{background:#fdf0f0;border-left:3px solid #e94560;color:#666}
+.expr-after{background:#eafaf1;border-left:3px solid #27ae60;color:#1a1a2e}
+.expr-label{font-size:.72rem;font-weight:700;margin-bottom:4px;display:block}
+.expr-before .expr-label{color:#e94560}
+.expr-after .expr-label{color:#27ae60}
+
+/* 示范段落 */
+.demo-para{margin-bottom:0}
+.demo-title{font-size:.88rem;font-weight:700;color:#0f3460;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.demo-text{background:#f8f9fb;border-radius:10px;padding:16px 18px;font-size:.88rem;line-height:1.9;color:#333;border-left:4px solid #0f3460}
+.demo-text .highlight{background:rgba(15,52,96,.1);padding:1px 4px;border-radius:3px;font-weight:600;color:#0f3460}
+
+/* 锁定遮罩 */
+.blur-overlay{filter:blur(5px);user-select:none;pointer-events:none;transition:.4s}
+.blur-overlay.unlocked{filter:none;user-select:auto;pointer-events:auto}
+
+/* 解锁按钮 */
+.unlock-btn{display:block;margin:16px auto 0;padding:12px 32px;border:none;border-radius:10px;background:linear-gradient(135deg,#0f3460,#1a5276);color:#fff;font-size:.95rem;font-weight:600;cursor:pointer;transition:.2s}
+.unlock-btn:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(15,52,96,.3)}
+
+/* 进度 */
+.progress-area{margin-bottom:24px}
+.progress-area .prog-label{font-size:.82rem;color:#888;margin-bottom:6px}
+.prog-bar{background:#e0e6ed;border-radius:10px;height:8px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#0f3460,#27ae60);border-radius:10px;transition:width .4s ease}
+
+/* 页脚 */
+footer{background:#0f3460;color:#fff;text-align:center;padding:2rem;margin-top:0}
+footer p{opacity:.8;font-size:.85rem}
+
+/* 手机适配 */
+@media(max-width:768px){
+  .banner h1{font-size:1.3rem}
+  .nav-list{gap:.6rem;font-size:.78rem}
+  .path-step{padding:10px 6px;font-size:.78rem}
+  .path-step .step-icon{font-size:1.1rem}
+  .expr-pair{flex-direction:column}
+  .essay-card{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- 导航 -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo"><a href="index.html">传思记</a></div>
+    <ul class="nav-list">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="communication.html">传播学解密</a></li>
+      <li><a href="china-news.html">中新史解密</a></li>
+      <li><a href="foreign-news.html">外新史解密</a></li>
+      <li><a href="cross-culture.html">跨文化传播</a></li>
+      <li><a href="exercise.html">刷题中心</a></li>
+      <li><a href="essay.html" class="active">论述题框架</a></li>
+      <li><a href="game.html">趣味乐园</a></li>
+    </ul>
+            <div class="nav-right" id="navRight">
+                <a href="auth.html" class="nav-btn btn-login">登录/注册</a>
+            </div>
+  </div>
+</div>
+
+<!-- 横幅 -->
+<section class="banner">
+  <h1>论述题答题框架</h1>
+  <p>学会学者的思维方式，从「不会答」到「答得准」</p>
+</section>
+
+<div class="container">
+
+  <!-- 进阶路径 -->
+  <div class="path-bar">
+    <div class="path-step active" data-level="basic" onclick="switchLevel('basic')">
+      <span class="step-icon">📕</span>
+      基础入门
+      <span class="step-sub">掌握框架结构</span>
+    </div>
+    <div class="path-step" data-level="solid" onclick="switchLevel('solid')">
+      <span class="step-icon">📘</span>
+      夯实提升
+      <span class="step-sub">精准踩分表达</span>
+    </div>
+    <div class="path-step" data-level="advance" onclick="switchLevel('advance')">
+      <span class="step-icon">📗</span>
+      冲刺进阶
+      <span class="step-sub">迁移融会贯通</span>
+    </div>
+  </div>
+
+  <!-- 进度 -->
+  <div class="progress-area">
+    <div class="prog-label" id="progLabel">已解锁 0 / 6 道框架</div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- 题型标签 -->
+  <div class="type-tabs">
+    <div class="type-tab active" data-type="eval" onclick="switchType('eval')">评价分析题 <span class="tab-count">3题</span></div>
+    <div class="type-tab" data-type="concept" onclick="switchType('concept')">概念辨析题 <span class="tab-count">3题</span></div>
+  </div>
+
+  <!-- 内容区 -->
+  <div id="essayContent"></div>
+
+</div>
+
+<footer>
+  <p>传思记 · 专注新闻传播学专业理论记忆学习</p>
+</footer>
+
+<script>
+// ========== 数据 ==========
+const essayData = {
+  eval: [
+    {
+      id: 'eval1',
+      title: '如何看待算法推荐对新闻传播的影响？',
+      tags: [{text:'评价分析题',cls:'type-tag'},{text:'高频',cls:'freq-tag'},{text:'算法推荐',cls:'theory-tag'}],
+      scholarTip: '这道题的核心不是"好还是坏"，而是「机制是什么→带来了什么→代价是什么→如何平衡」。评价分析题的学者思维：先界定对象，再分面分析，最后辩证收束。',
+      level: 'basic',
+      framework: [
+        {name:'概念界定',hint:'算法推荐的本质与运作机制是什么？'},
+        {name:'正面影响',hint:'对信息传播效率、用户需求满足带来了什么？'},
+        {name:'负面影响',hint:'信息茧房、内容同质化、公共性削弱等问题'},
+        {name:'辩证结论',hint:'不是非此即彼，而是如何在价值之间找到平衡'}
+      ],
+      scorePoints: [
+        {kw:'个性化分发',text:'算法推荐实现了新闻内容的个性化分发与用户画像匹配'},
+        {kw:'信息茧房',text:'桑斯坦提出的「信息茧房」与「回音室」效应，是评价的核心理论工具'},
+        {kw:'公共性',text:'算法推荐削弱了新闻的公共性——从「编辑选择」转向「用户偏好」'},
+        {kw:'把关权转移',text:'把关权从人工编辑转移到算法系统，改变了权力结构'},
+        {kw:'价值平衡',text:'技术效率与公共责任之间的张力，是辩证结论的落脚点'}
+      ],
+      expressions: [
+        {before:'算法让每个人看到的新闻都不一样',after:'算法推荐实现了新闻信息的个性化分发，基于用户画像与行为数据构建差异化内容触达路径'},
+        {before:'算法让人只看到自己想看的',after:'算法推荐可能强化「信息茧房」效应，窄化用户的信息接收视野，削弱公共议题的共享性'},
+        {before:'编辑选新闻和算法选新闻不一样',after:'把关机制从人工编辑的公共性判断转向算法系统的效率优先逻辑，新闻选择权力发生结构性转移'}
+      ],
+      demoPara: '算法推荐对新闻传播的影响呈现出显著的双面性。一方面，基于<span class="highlight">用户画像与行为数据</span>的<span class="highlight">个性化分发</span>机制，提升了信息传播的精准度，使用户需求得到更有效的满足；另一方面，这一机制也带来了<span class="highlight">信息茧房</span>与<span class="highlight">回音室效应</span>，窄化了公众的信息视野，削弱了新闻作为公共议题建构工具的<span class="highlight">公共性</span>功能。从更深层次看，算法推荐的实质是<span class="highlight">把关权的转移</span>——从人工编辑的价值判断转向算法系统的效率逻辑。因此，关键不是否定算法推荐，而是在技术效率与公共责任之间寻求平衡，建立算法透明度与多元价值嵌入的治理机制。'
+    },
+    {
+      id: 'eval2',
+      title: '评述社交媒体对公共舆论生态的影响',
+      tags: [{text:'评价分析题',cls:'type-tag'},{text:'高频',cls:'freq-tag'},{text:'公共舆论',cls:'theory-tag'}],
+      scholarTip: '公共舆论的核心是「谁在说话、谁被听见、谁被忽略」。分析社交媒体时，不要只说"人人都能发声"，要追问：发声不等于被听见，传播结构是否真的改变了？',
+      level: 'basic',
+      framework: [
+        {name:'公共舆论的传统理解',hint:'哈贝马斯的公共领域概念与理想型'},
+        {name:'社交媒体的赋能效应',hint:'表达门槛降低、多元声音涌现'},
+        {name:'社交媒体的结构性局限',hint:'流量逻辑、情绪化传播、沉默螺旋的变体'},
+        {name:'重构公共性',hint:'从理想型到现实路径的思考'}
+      ],
+      scorePoints: [
+        {kw:'公共领域',text:'哈贝马斯「公共领域」概念是分析起点的理论根基'},
+        {kw:'表达赋权',text:'社交媒体降低了表达门槛，实现了从「受众」到「产消者」的转变'},
+        {kw:'流量逻辑',text:'注意力经济下，流量取代理性成为传播排序标准'},
+        {kw:'情绪化传播',text:'情绪比理性更容易获得传播优势，侵蚀公共讨论质量'},
+        {kw:'沉默螺旋',text:'诺尔-诺依曼「沉默的螺旋」在社交媒体中以新形态再现——网暴、取消文化导致的自我审查'}
+      ],
+      expressions: [
+        {before:'社交媒体让每个人都能发表意见',after:'社交媒体实现了表达赋权，使公共参与从精英主导走向大众参与'},
+        {before:'网上很多人吵架不理性',after:'社交媒体的流量逻辑与情绪化传播机制，使公共讨论面临理性耗散与极化风险'},
+        {before:'有不同意见的人在网上不敢说话',after:'「沉默的螺旋」在社交媒体语境中以「取消文化」等新形态再现，部分群体的表达权利被结构性抑制'}
+      ],
+      demoPara: '社交媒体对公共舆论生态的影响需要置于<span class="highlight">公共领域</span>的理论视野中审视。社交媒体的<span class="highlight">表达赋权</span>效应毋庸置疑——它降低了公共参与的门槛，使多元声音得以涌现，公众从被动「受众」转变为主动的「产消者」。然而，这种赋能并不等于公共性的自动实现。社交媒体的<span class="highlight">流量逻辑</span>使注意力取代理性成为传播排序标准，<span class="highlight">情绪化传播</span>的天然优势侵蚀了公共讨论的质量。更重要的是，<span class="highlight">沉默的螺旋</span>并未消失，而是以网暴、取消文化等新形态再现，对少数意见形成了结构性压制。因此，社交媒体并非自动兑现公共领域的理想，而是要求我们在技术赋能与传播结构之间，重新思考公共性的实现路径。'
+    },
+    {
+      id: 'eval3',
+      title: '如何看待「饭圈文化」现象？',
+      tags: [{text:'评价分析题',cls:'type-tag'},{text:'近年高频',cls:'freq-tag'},{text:'粉丝文化',cls:'theory-tag'}],
+      scholarTip: '饭圈不是"非理性粉丝"的简单集合，而是一个有组织逻辑、有传播结构的文化现象。学者视角：看到组织性，看到情感劳动，看到权力关系，再看到公共性张力。',
+      level: 'solid',
+      framework: [
+        {name:'现象界定',hint:'饭圈的组织形态与运作逻辑是什么？'},
+        {name:'情感动员机制',hint:'饭圈如何组织集体行动？情感是核心驱动力'},
+        {name:'传播结构分析',hint:'饭圈的传播网络与主流媒体有何不同？'},
+        {name:'公共性张力',hint:'饭圈行动的公共价值与公共风险并存'},
+        {name:'治理与反思',hint:'不是简单禁止，而是理解其逻辑后的引导路径'}
+      ],
+      scorePoints: [
+        {kw:'情感劳动',text:'粉丝的打榜、控评、反黑是有组织的情感劳动，不是单纯的"喜欢"'},
+        {kw:'参与式文化',text:'亨利·詹金斯的「参与式文化」是理解粉丝行动力的理论框架'},
+        {kw:'数据化治理',text:'饭圈行动高度数据化——打榜、控评本质是对平台数据指标的响应'},
+        {kw:'圈层化传播',text:'饭圈形成了封闭的圈层传播结构，与公共领域存在张力'},
+        {kw:'情感公共性',text:'饭圈的情感动员既可能走向公共参与（如公益行动），也可能走向公共侵害（如网暴）'}
+      ],
+      expressions: [
+        {before:'粉丝为了偶像什么都做',after:'饭圈文化中的粉丝行动呈现出高度组织化的「情感劳动」特征，以数据化指标为导向开展集体行动'},
+        {before:'粉丝在网上自己玩，跟社会没关系',after:'饭圈形成了<span class="highlight">圈层化传播</span>结构，其情感动员具有双重性——既可能转化为公共参与，也可能构成公共侵害'},
+        {before:'应该禁止饭圈',after:'治理的核心不是简单禁止，而是理解其组织逻辑后，引导情感动员向公共价值方向转化'}
+      ],
+      demoPara: '「饭圈文化」并非非理性的粉丝狂欢，而是一个具有明确组织逻辑与传播结构的<span class="highlight">参与式文化</span>形态。粉丝的打榜、控评、反黑等行为，本质是高度组织化的<span class="highlight">情感劳动</span>，以平台数据指标为导向运转。从传播结构看，饭圈形成了封闭的<span class="highlight">圈层化传播</span>网络，与公共领域之间存在结构性张力。然而，饭圈文化的<span class="highlight">情感动员</span>机制具有双重性——它既催生了公益捐款等正向公共参与，也导致了网暴、控评等公共侵害行为。因此，治理的关键不在于简单禁止，而在于理解其组织逻辑与情感机制，引导饭圈的情感动员力从封闭圈层向<span class="highlight">公共价值</span>方向转化。'
+    }
+  ],
+  concept: [
+    {
+      id: 'concept1',
+      title: '辨析「拟态环境」与「信息环境」',
+      tags: [{text:'概念辨析题',cls:'type-tag'},{text:'高频',cls:'freq-tag'},{text:'李普曼',cls:'theory-tag'}],
+      scholarTip: '这两个概念学生最容易混着用。核心区别：拟态环境强调「被建构的」——它不是现实的镜子而是筛选后的再现；信息环境强调「作为环境的」——它构成了人们认知的现实本身。一个是认识论视角，一个是环境论视角。',
+      level: 'basic',
+      framework: [
+        {name:'各自界定',hint:'分别说清楚两个概念的内涵与提出者'},
+        {name:'核心区分',hint:'认识论视角 vs 环境论视角，这是关键分叉'},
+        {name:'内在联系',hint:'拟态环境是信息环境的生成机制'},
+        {name:'现实意义',hint:'在算法时代，二者关系发生了什么变化？'}
+      ],
+      scorePoints: [
+        {kw:'筛选与建构',text:'拟态环境的本质不是失真，而是「筛选与建构」——媒介选择性地呈现现实'},
+        {kw:'认知替代',text:'信息环境成为人们认知世界的「替代性现实」，人们据此行动'},
+        {kw:'认识论 vs 环境论',text:'拟态环境是认识论判断（这不是真实世界），信息环境是存在论描述（这就是人们所处的环境）'},
+        {kw:'生成机制',text:'拟态环境是信息环境的生成机制——因为媒介的筛选建构，才形成了人们身处其中的信息环境'},
+        {kw:'算法深化',text:'算法推荐使拟态环境的建构从「大众筛选」走向「个人定制」，信息环境进一步碎片化'}
+      ],
+      expressions: [
+        {before:'拟态环境就是假的环境',after:'拟态环境并非「假的环境」，而是媒介通过选择与建构机制呈现的「筛选性现实」'},
+        {before:'两个概念差不多',after:'拟态环境侧重认识论层面——揭示认知与现实的偏差；信息环境侧重存在论层面——描述人们实际所处的信息生态'},
+        {before:'现在算法也是拟态环境',after:'算法推荐使拟态环境的建构机制从大众传媒的「统一筛选」转向个性化「定制筛选」，信息环境从共享走向碎片化'}
+      ],
+      demoPara: '「拟态环境」与「信息环境」是两个常被混淆但视角不同的概念。李普曼提出的<span class="highlight">拟态环境</span>，强调媒介对现实的<span class="highlight">筛选与建构</span>——人们认知的世界并非现实本身，而是经过媒介选择后的再现。而信息环境则侧重<span class="highlight">存在论</span>层面，指人们实际身处其中的信息生态，它构成了人们认知世界、采取行动的<span class="highlight">替代性现实</span>。二者的内在联系在于：拟态环境是信息环境的生成机制——正是由于媒介的筛选建构，才形成了人们所生活的信息环境。在算法推荐时代，拟态环境的建构从「大众统一筛选」走向<span class="highlight">个性化定制筛选</span>，信息环境也从共享走向碎片化，二者的关系被进一步深化与复杂化。'
+    },
+    {
+      id: 'concept2',
+      title: '辨析「媒介融合」与「媒体融合」',
+      tags: [{text:'概念辨析题',cls:'type-tag'},{text:'易混',cls:'freq-tag'},{text:'媒介融合',cls:'theory-tag'}],
+      scholarTip: '一字之差，概念不同。媒介融合关注的是技术层面的媒介形态变化——文字、图片、视频在同一平台上融合；媒体融合关注的是组织层面的机构转型——一家媒体机构如何调整结构应对变化。',
+      level: 'basic',
+      framework: [
+        {name:'各自界定',hint:'媒介融合与媒体融合的定义与来源'},
+        {name:'核心区分',hint:'技术层面 vs 组织层面，这是最根本的差异'},
+        {name:'相互关系',hint:'媒介融合是前提条件，媒体融合是组织响应'},
+        {name:'中国语境',hint:'中国语境下二者关系的特殊性'}
+      ],
+      scorePoints: [
+        {kw:'技术层面 vs 组织层面',text:'媒介融合发生在技术层面（媒介形态的融合），媒体融合发生在组织层面（媒体机构的转型）'},
+        {kw:'媒介形态趋同',text:'媒介融合的核心表现是不同媒介形态在数字平台上的趋同——文字、图片、音视频的一体化呈现'},
+        {kw:'组织重构',text:'媒体融合的核心表现是媒体机构的组织重构——生产流程再造、部门整合、角色转型'},
+        {kw:'前提与响应',text:'媒介融合是媒体融合的技术前提——因为媒介形态变了，媒体机构才需要转型'},
+        {kw:'国家战略',text:'中国语境下媒体融合上升为国家战略，具有不同于西方市场化转型的制度逻辑'}
+      ],
+      expressions: [
+        {before:'媒介融合和媒体融合是一回事',after:'媒介融合与媒体融合是不同层面的概念：前者指技术层面的媒介形态融合，后者指组织层面的媒体机构转型'},
+        {before:'现在什么都能在网上看到，这就是媒体融合',after:'不同媒介形态在数字平台上趋同呈现，这是媒介融合的表现；而媒体机构为适应这一变化进行组织重构，才是媒体融合'},
+        {before:'中国也在搞媒体融合',after:'中国语境下的媒体融合具有国家战略属性，其制度逻辑与西方市场化驱动的媒体融合存在本质差异'}
+      ],
+      demoPara: '「<span class="highlight">媒介融合</span>」与「<span class="highlight">媒体融合</span>」虽一字之差，却指向不同层面。媒介融合发生在<span class="highlight">技术层面</span>，指不同媒介形态（文字、图片、音视频）在数字平台上的趋同与一体化呈现；媒体融合发生在<span class="highlight">组织层面</span>，指媒体机构为应对媒介形态变化而进行的<span class="highlight">组织重构</span>——包括生产流程再造、部门整合与角色转型。二者的关系是：媒介融合是媒体融合的<span class="highlight">技术前提</span>——正是媒介形态的变化，倒逼媒体机构必须转型。值得注意的是，在中国语境下，媒体融合被纳入<span class="highlight">国家战略</span>框架，其制度逻辑与西方市场化驱动的融合路径存在本质差异。'
+    },
+    {
+      id: 'concept3',
+      title: '辨析「沉默的螺旋」与「多数无知」',
+      tags: [{text:'概念辨析题',cls:'type-tag'},{text:'中频',cls:'freq-tag'},{text:'诺尔-诺依曼',cls:'theory-tag'}],
+      scholarTip: '两者的核心差异不在现象描述，而在「动力机制」。沉默的螺旋强调「害怕孤立」这个心理驱动力——因为怕被孤立所以沉默；多数无知强调「认知偏差」——你以为自己是少数，其实你才是多数。一个是行为驱动，一个是认知偏差。',
+      level: 'solid',
+      framework: [
+        {name:'各自界定',hint:'两个概念的提出者、核心内涵'},
+        {name:'核心区分',hint:'害怕孤立（行为驱动）vs 认知偏差（感知失真）'},
+        {name:'互为条件',hint:'多数无知是沉默螺旋的认知前提'},
+        {name:'新媒体语境',hint:'社交媒体中两者的变化与新形态'}
+      ],
+      scorePoints: [
+        {kw:'害怕孤立',text:'沉默的螺旋的核心心理驱动力是「害怕被社会孤立」，这导致人们抑制不同意见的表达'},
+        {kw:'认知偏差',text:'多数无知的核心是认知层面的偏差——人们错误估计了意见的分布，以为自己是少数'},
+        {kw:'行为驱动 vs 感知失真',text:'沉默的螺旋侧重行为层面（因为怕所以不说），多数无知侧重认知层面（以为自己是少数所以不说）'},
+        {kw:'认知前提',text:'多数无知是沉默螺旋的认知前提——正是因为错误感知了多数意见，才产生了害怕孤立的心理'},
+        {kw:'反向螺旋',text:'社交媒体中可能存在「反向沉默的螺旋」——少数意见在特定社群中获得支持后反而不沉默'}
+      ],
+      expressions: [
+        {before:'沉默的螺旋就是大家不敢说话',after:'沉默的螺旋的核心驱动力是「害怕被社会孤立」——人们因感知到意见气候的压力而抑制不同意见的表达'},
+        {before:'多数无知就是多数人不知道',after:'多数无知是一种认知偏差——人们错误估计了意见分布，以为自己是少数，其实多数人持有相同看法'},
+        {before:'两个概念差不多都是少数派不敢说',after:'沉默的螺旋侧重行为层面的动力（害怕孤立→沉默），多数无知侧重认知层面的偏差（误判多数→沉默），前者以后者为认知前提'},
+        {before:'网上没有沉默的螺旋了',after:'社交媒体中沉默的螺旋可能以新形态出现（如取消文化导致的自我审查），也可能出现「反向螺旋」'}
+      ],
+      demoPara: '「<span class="highlight">沉默的螺旋</span>」与「<span class="highlight">多数无知</span>」虽都涉及少数意见的抑制，但动力机制不同。沉默的螺旋以<span class="highlight">害怕孤立</span>为核心心理驱动力——人们感知到意见气候的压力后抑制不同意见的表达，导致多数意见越来越响、少数意见越来越沉默。多数无知则是一种<span class="highlight">认知偏差</span>——人们错误估计了意见分布，以为自己是少数，实际上多数人持有相同看法。二者的关系是：多数无知是沉默螺旋的<span class="highlight">认知前提</span>——正是因为错误感知了多数意见，才产生了害怕孤立的心理。在社交媒体语境下，沉默的螺旋并未消失，而是以取消文化、自我审查等新形态再现，同时也可能因社群内部的<strong>反向螺旋</strong>而出现少数意见的逆向表达。'
+    }
+  ]
+};
+
+// ========== 状态 ==========
+let currentType = 'eval';
+let currentLevel = 'basic';
+// 解锁状态用localStorage记录
+function getUnlocked() {
+  try { return JSON.parse(localStorage.getItem('essay_unlocked') || '[]'); } catch(e) { return []; }
+}
+function setUnlocked(arr) {
+  localStorage.setItem('essay_unlocked', JSON.stringify(arr));
+}
+function toggleUnlock(id) {
+  let arr = getUnlocked();
+  if (arr.includes(id)) {
+    arr = arr.filter(x => x !== id);
+  } else {
+    arr.push(id);
+  }
+  setUnlocked(arr);
+  renderContent();
+  updateProgress();
+}
+
+// ========== 渲染 ==========
+function switchType(type) {
+  currentType = type;
+  document.querySelectorAll('.type-tab').forEach(t => t.classList.toggle('active', t.dataset.type === type));
+  renderContent();
+}
+
+function switchLevel(level) {
+  currentLevel = level;
+  document.querySelectorAll('.path-step').forEach(s => s.classList.toggle('active', s.dataset.level === level));
+  renderContent();
+}
+
+function updateProgress() {
+  const allIds = [...essayData.eval, ...essayData.concept].map(q => q.id);
+  const unlocked = getUnlocked();
+  const count = unlocked.length;
+  const total = allIds.length;
+  document.getElementById('progLabel').textContent = `已解锁 ${count} / ${total} 道框架`;
+  document.getElementById('progFill').style.width = (count / total * 100) + '%';
+}
+
+function renderContent() {
+  const container = document.getElementById('essayContent');
+  const questions = essayData[currentType];
+  const unlocked = getUnlocked();
+
+  // 按level过滤：basic显示全部，solid显示solid及以上，advance显示advance
+  const levelOrder = {basic: 0, solid: 1, advance: 2};
+  const filtered = questions.filter(q => levelOrder[q.level] <= levelOrder[currentLevel]);
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;font-size:1rem;">该进阶阶段暂无题目，先完成前一阶段吧！</div>';
+    return;
+  }
+
+  let html = '';
+  filtered.forEach(q => {
+    const isUnlocked = unlocked.includes(q.id);
+    const blurClass = isUnlocked ? 'blur-overlay unlocked' : 'blur-overlay';
+
+    html += `<div class="essay-card">`;
+    // 标题与标签
+    html += `<div class="q-header">
+      <div class="q-title">${q.title}</div>
+      <div class="q-tags">${q.tags.map(t => `<span class="q-tag ${t.cls}">${t.text}</span>`).join('')}</div>
+    </div>`;
+
+    // 学者视角
+    html += `<div class="scholar-tip"><span class="tip-label">学者视角：</span>${q.scholarTip}</div>`;
+
+    // 框架结构（免费）
+    html += `<div class="framework">
+      <div class="framework-title">📋 答题框架结构</div>
+      <div class="framework-steps">`;
+    q.framework.forEach((step, i) => {
+      html += `<div class="f-step" style="margin-left:${i > 0 ? '20px' : '0'}">
+        <div class="step-name">${step.name}</div>
+        <div class="step-hint">${step.hint}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+
+    // 付费锁定区
+    html += `<div class="locked-section ${isUnlocked ? 'unlocked' : ''}">
+      <div class="locked-label">
+        <span class="lock-icon">${isUnlocked ? '🔓' : '🔒'}</span>
+        <span class="lock-text">${isUnlocked ? '已解锁 · 踩分点与示范' : '点击下方按钮解锁踩分点、学术表达升级与示范段落'}</span>
+      </div>
+      <div class="${blurClass}">`;
+
+    // 踩分点
+    html += `<div class="score-points">
+      <div class="score-title">🎯 踩分点关键词</div>`;
+    q.scorePoints.forEach(sp => {
+      html += `<div class="score-item"><span class="kw">${sp.kw}</span>：${sp.text}</div>`;
+    });
+    html += `</div>`;
+
+    // 学术表达升级
+    html += `<div class="expr-upgrade">
+      <div class="expr-title">📝 学术表达升级</div>`;
+    q.expressions.forEach(ex => {
+      html += `<div class="expr-pair">
+        <div class="expr-before"><span class="expr-label">学生写法</span>${ex.before}</div>
+        <div class="expr-after"><span class="expr-label">踩分写法</span>${ex.after}</div>
+      </div>`;
+    });
+    html += `</div>`;
+
+    // 示范段落
+    html += `<div class="demo-para">
+      <div class="demo-title">📖 示范段落</div>
+      <div class="demo-text">${q.demoPara}</div>
+    </div>`;
+
+    html += `</div>`; // blur-overlay end
+
+    // 解锁按钮
+    html += `<button class="unlock-btn" onclick="toggleUnlock('${q.id}')">${isUnlocked ? '收回（预览免费效果）' : '解锁踩分点与示范'}</button>`;
+
+    html += `</div>`; // locked-section end
+    html += `</div>`; // essay-card end
+  });
+
+  container.innerHTML = html;
+}
+
+// 初始化
+renderContent();
+updateProgress();
+</script>
+
+<script>
+var SESSION_KEY='chuansiji_session';
+var USERS_KEY='chuansiji_users';
+function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))}catch(e){return null}}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function updateNav(){
+    var s=getSession();
+    var nav=document.getElementById('navRight');
+    if(!nav)return;
+    if(s){
+        var users=getUsers();
+        var u=users[s.username]||{level:1};
+        nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span style="color:#f5a623;font-size:12px">Lv.'+u.level+'</span><a href="profile.html" class="btn-profile">个人中心</a><button class="btn-logout nav-btn" onclick="doLogout()">退出</button></div>';
+    } else {
+        nav.innerHTML='<a href="auth.html" class="nav-btn btn-login">登录/注册</a>';
+    }
+}
+function doLogout(){
+    localStorage.removeItem(SESSION_KEY);
+    updateNav();
+    location.reload();
+}
+updateNav();
+</script>
+</body>
+</html>

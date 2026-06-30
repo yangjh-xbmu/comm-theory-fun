@@ -1,0 +1,14 @@
+{
+  "name": "comm-theory-fun",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create comm-theory-fun-db",
+    "db:migrate": "wrangler d1 migrations apply comm-theory-fun-db --remote",
+    "db:migrate:local": "wrangler d1 migrations apply comm-theory-fun-db --local"
+  },
+  "devDependencies": {
+    "wrangler": "^4.51.0"
+  }
+}

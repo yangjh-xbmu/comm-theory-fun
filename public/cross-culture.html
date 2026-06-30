@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/app.js"></script>
+    <title>跨文化传播解密 - 传思记</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif;}
+        body{background-color:#f5f7fa;color:#333;line-height:1.6;}
+        header{background:#0f3460;padding:1rem 5%;position:sticky;top:0;z-index:99;}
+        .nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+        .logo{color:#fff;font-size:1.5rem;font-weight:bold;}
+        .nav-list{display:flex;gap:1.5rem;list-style:none;flex-wrap:wrap;}
+        .nav-list a{color:#eee;text-decoration:none;font-size:0.95rem;transition:0.3s;}
+        .nav-list a:hover{color:#4fc3f7;}
+        .nav-right{display:flex;align-items:center;gap:12px}
+        .nav-btn{padding:6px 16px;border-radius:8px;font-size:14px;cursor:pointer;border:none;font-weight:600;transition:.2s;text-decoration:none}
+        .btn-login{background:#4fc3f7;color:#0f3460}
+        .btn-login:hover{background:#81d4fa}
+        .nav-user{color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+        .btn-logout{background:transparent;color:#ccc;border:1px solid #666;font-size:12px;padding:4px 10px}
+        .btn-logout:hover{color:#e94560;border-color:#e94560}
+        .btn-profile{color:#4fc3f7;font-size:12px}
+        .btn-profile:hover{text-decoration:underline}
+        .nav-list a.active{color:#4fc3f7;font-weight:bold;}
+        .banner{background:linear-gradient(135deg,#6a1b9a,#4a148c);color:#fff;text-align:center;padding:3rem 2%;}
+        .banner h1{font-size:2.2rem;margin-bottom:0.5rem;}
+        .banner p{opacity:0.9;font-size:1.05rem;}
+        .container{max-width:1000px;margin:2.5rem auto;padding:0 5%;}
+
+        /* 问题驱动条目 */
+        .q-entry{background:#fff;border-radius:14px;box-shadow:0 2px 15px rgba(0,0,0,0.08);margin-bottom:1.8rem;overflow:hidden;border-top:4px solid #6a1b9a;}
+        .q-header{padding:1.3rem 1.5rem;cursor:pointer;display:flex;align-items:center;gap:0.8rem;user-select:none;transition:0.2s;}
+        .q-header:hover{background:#f3e5f5;}
+        .q-num{background:#6a1b9a;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:0.95rem;flex-shrink:0;font-weight:bold;}
+        .q-title{font-size:1.08rem;font-weight:600;color:#4a148c;flex:1;line-height:1.45;}
+        .q-toggle{font-size:1.2rem;color:#6a1b9a;transition:0.3s;flex-shrink:0;}
+        .q-body{padding:0 1.5rem 1.5rem;display:none;}
+        .q-entry.open .q-body{display:block;}
+        .q-entry.open .q-toggle{transform:rotate(180deg);}
+
+        /* 五层递进 */
+        .layer{padding:1rem 0;border-bottom:1px dashed #e0e0e0;}
+        .layer:last-child{border-bottom:none;}
+        .layer-label{font-size:0.82rem;font-weight:bold;color:#6a1b9a;letter-spacing:1px;margin-bottom:0.5rem;display:block;}
+        .layer-content{font-size:0.95rem;line-height:1.75;color:#333;}
+        .layer-content strong{color:#4a148c;}
+
+        /* 免费/锁定 */
+        .free-tag{display:inline-block;background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:2px 8px;font-size:0.75rem;margin-left:0.5rem;font-weight:bold;}
+        .lock-overlay{position:relative;}
+        .lock-overlay .blur-content{filter:blur(6px);pointer-events:none;user-select:none;max-height:120px;overflow:hidden;}
+        .lock-mask{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.55);border-radius:8px;cursor:pointer;z-index:2;}
+        .lock-mask span{background:linear-gradient(135deg,#6a1b9a,#4a148c);color:#fff;padding:8px 18px;border-radius:20px;font-size:0.92rem;font-weight:bold;box-shadow:0 2px 8px rgba(106,27,154,0.3);}
+
+        /* 解锁弹窗 */
+        .unlock-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center}
+        .unlock-modal.show{display:flex}
+        .unlock-card{background:#fff;border-radius:16px;padding:32px;max-width:400px;width:90%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);position:relative}
+        .unlock-card h3{color:#4a148c;margin-bottom:8px;font-size:20px}
+        .unlock-card .sub{color:#888;font-size:13px;margin-bottom:20px}
+        .qr-placeholder{width:180px;height:180px;margin:0 auto 16px;background:#f0f0f0;border:3px dashed #ccc;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px;flex-direction:column;gap:6px}
+        .qr-placeholder svg{width:60px;height:60px;opacity:.4}
+        .unlock-card .steps{text-align:left;background:#f8f4fc;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:2;color:#555}
+        .unlock-card .steps span{color:#6a1b9a;font-weight:600}
+        .unlock-card input{width:100%;padding:12px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;text-align:center;margin-bottom:10px;outline:none;transition:.2s}
+        .unlock-card input:focus{border-color:#6a1b9a}
+        .unlock-card .btn-unlock{width:100%;padding:12px;background:linear-gradient(135deg,#6a1b9a,#4a148c);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s}
+        .unlock-card .btn-unlock:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(106,27,154,.4)}
+        .unlock-card .btn-close{position:absolute;top:12px;right:16px;background:none;border:none;font-size:22px;color:#aaa;cursor:pointer}
+        .unlock-card .err{color:#e94560;font-size:12px;margin-top:4px;min-height:18px}
+        .unlock-card .success-msg{display:none;color:#27ae60;font-size:15px;font-weight:600;margin-top:12px}
+        .unlock-card .success-msg.show{display:block}
+        .unlocked-tag{display:inline-block;background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:2px 8px;font-size:.75rem;margin-left:.5rem;font-weight:bold}
+
+        /* 答题武器特殊样式 */
+        .weapon-box{background:linear-gradient(135deg,#fff8e1,#fffde7);border:2px solid #f9a825;border-radius:10px;padding:1rem 1.2rem;margin:0.5rem 0;}
+        .weapon-title{font-size:1rem;font-weight:bold;color:#f57f17;margin-bottom:0.5rem;}
+        .weapon-list{font-size:0.92rem;line-height:1.8;color:#333;}
+        .weapon-list li{margin-bottom:0.3rem;}
+
+        /* 场景气泡（保留原有风格） */
+        .k-bubble-wrap{display:flex;flex-direction:column;gap:10px;margin:0.8rem 0;}
+        .k-bubble{display:flex;align-items:flex-start;gap:8px;max-width:88%;}
+        .k-bubble-avatar{flex-shrink:0;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+        .k-bubble-body{padding:9px 13px;border-radius:12px;font-size:0.88rem;line-height:1.65;max-width:100%;}
+        .k-bubble.me{flex-direction:row;}
+        .k-bubble.me .k-bubble-avatar{background:#c8e6c9;color:#2e7d32;}
+        .k-bubble.me .k-bubble-body{background:#e8f5e9;color:#1b5e20;border-radius:12px 12px 12px 0;}
+        .k-bubble.you{flex-direction:row-reverse;}
+        .k-bubble.you .k-bubble-avatar{background:#ececec;color:#555;}
+        .k-bubble.you .k-bubble-body{background:#f5f5f5;color:#333;border-radius:12px 12px 0 12px;border:1px solid #e0e0e0;}
+        .k-bubble .k-bubble-note{font-size:0.78rem;color:#666;background:#fff9c4;padding:6px 10px;border-radius:6px;margin-top:6px;line-height:1.6;border-left:2px solid #f9a825;}
+        .k-bubble-name{font-weight:700;font-size:0.78rem;opacity:.7;margin-bottom:3px;}
+
+        /* 对比表格 */
+        .compare-table{width:100%;border-collapse:collapse;margin:0.8rem 0;font-size:0.9rem;}
+        .compare-table th{background:#f3e5f5;color:#4a148c;padding:8px 12px;text-align:left;border:1px solid #e1bee7;}
+        .compare-table td{padding:8px 12px;border:1px solid #e1bee7;}
+        .compare-table tr:nth-child(even) td{background:#fafafa;}
+
+        footer{background:#0f3460;color:#fff;text-align:center;padding:2rem;margin-top:3rem;font-size:0.9rem;}
+        @media (max-width:768px){
+            .nav-list{gap:0.6rem;font-size:0.82rem;}
+            .banner h1{font-size:1.6rem;}
+            .q-title{font-size:0.95rem;}
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <div class="logo">传思记</div>
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="communication.html">传播学解密</a></li>
+                <li><a href="china-news.html">中新史解密</a></li>
+                <li><a href="foreign-news.html">外新史解密</a></li>
+                <li><a href="cross-culture.html" class="active">跨文化解密</a></li>
+                <li><a href="exercise.html">刷题中心</a></li>
+                <li><a href="game.html">趣味乐园</a></li>
+            </ul>
+            <div class="nav-right" id="navRight">
+                <a href="auth.html" class="nav-btn btn-login">登录/注册</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="banner">
+        <h1>跨文化传播解密</h1>
+        <p>从真实困惑出发，用理论解密文化差异 —— 为什么我们明明在说话，却像在说两种语言？</p>
+    </section>
+
+    <div class="container">
+
+        <div class="q-entry open">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">1</div>
+                <div class="q-title">为什么老外听不懂中国人的「言外之意」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <!-- 第一层：现象 -->
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>你有没有过这种经历：你对美国朋友说「再考虑考虑」，对方以为你真的在考虑，其实你的意思是「不行」。</p>
+                        <p>或者：老板说「这个方案再讨论一下」，你以为是还有机会，其实会议已经结束了。</p>
+                        <p>同样一句话，中国人和美国人理解出两种意思——而且双方都觉得对方「有问题」。</p>
+                    </div>
+                </div>
+
+                <!-- 第二层：观点 -->
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 两种理解</span>
+                    <div class="layer-content">
+                        <p><strong>中国人的默认设置：</strong>话不说满，留余地。「再考虑考虑」= 给对方留面子，其实是拒绝。</p>
+                        <p><strong>美国人的默认设置：</strong>话要说明白，说清楚才算数。「再考虑考虑」= 真的在考虑，等你的决定。</p>
+                        <p>两种理解都没错，但碰到一起就会出事。</p>
+                    </div>
+                </div>
+
+                <!-- 第三层：理论解密（免费） -->
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 高语境 vs 低语境文化</span>
+                    <div class="layer-content">
+                        <p>爱德华·T·霍尔（Edward T. Hall）在《超越文化》（1976）里提出：信息传播有两条路径——<strong>说出来的话</strong>和<strong>没说出来的语境</strong>。</p>
+                        <p>总信息量不变，但不同文化「分配」不同：</p>
+                        <table class="compare-table">
+                            <tr><th></th><th>高语境文化（中国、日本）</th><th>低语境文化（美国、德国）</th></tr>
+                            <tr><td><strong>信息承载</strong></td><td>靠语境、默契、关系，话不说满</td><td>靠语言文字本身，说清楚才算数</td></tr>
+                            <tr><td><strong>沟通风格</strong></td><td>含蓄、点到为止、「你懂的」</td><td>直白、明确、「我说清楚了吗」</td></tr>
+                            <tr><td><strong>典型表达</strong></td><td>「再考虑考虑」（=不行，但给面子）</td><td>「I disagree because...」（直接说）</td></tr>
+                        </table>
+                        <p><strong>跷跷板模型：</strong>语言多，语境就少；语境多，语言就少。两头不会同时重。</p>
+                        <div class="k-bubble-wrap">
+                            <div class="k-bubble me">
+                                <div class="k-bubble-avatar">🧑</div>
+                                <div class="k-bubble-body">
+                                    <div class="k-bubble-name">我（高语境思维）</div>
+                                    「领导，这个方案我还有些疑问，能不能再讨论一下？」（意思是：这个方案有问题）
+                                </div>
+                            </div>
+                            <div class="k-bubble you">
+                                <div class="k-bubble-avatar">👤</div>
+                                <div class="k-bubble-body">
+                                    <div class="k-bubble-name">领导（低语境思维）</div>
+                                    「有疑问直接说，别绕弯子。」
+                                </div>
+                            </div>
+                            <div class="k-bubble-note">两个人都觉得对方「不对劲」，但都不知道为什么——这就是高低语境冲突。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第四层：答题武器（锁定） -->
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>定义：</strong>高语境文化信息大量依赖语境（85%+），低语境文化信息大量依赖语言本身（70%+）</li>
+                                <li><strong>提出者：</strong>爱德华·T·霍尔，1976年《超越文化》</li>
+                                <li><strong>跷跷板模型：</strong>语言和语境是跷跷板两端，一头重另一头就轻</li>
+                                <li><strong>代表国家：</strong>高语境=中国、日本、韩国、阿拉伯；低语境=美国、德国、瑞士、北欧</li>
+                                <li><strong>关联理论：</strong>霍尔时间观念（单向/多向）是「时间维度上的高低语境」</li>
+                            </div>
+                        </div>
+                        <div class="weapon-box" style="border-color:#43a047;background:linear-gradient(135deg,#e8f5e9,#f1f8e9);">
+                            <div class="weapon-title" style="color:#2e7d32;">✍️ 示范论述题段落</div>
+                            <div class="weapon-list">
+                                <li>「霍尔的高/低语境文化理论指出，信息传递依赖两条路径：说出来的语言和没说出来的语境。高语境文化（如中国）信息承载侧重于语境、默契和关系，语言表达含蓄委婉；低语境文化（如美国）信息承载侧重于语言本身，表达直白明确。这一理论解释了跨文化沟通中常见的误解现象，并为跨文化传播实践提供了理论依据。」</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题2 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">2</div>
+                <div class="q-title">为什么出国后反而更想吃火锅、更想听中文歌？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>出国前觉得火锅不过如此，出国后超市里看到老干妈差点哭了。</p>
+                        <p>这就是<strong>文化认同</strong>的「激活机制」——平时感觉不到，到了异文化环境，它突然「醒」过来了。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 不是「变得民族主义者了」</span>
+                    <div class="layer-content">
+                        <p>很多人误以为这是「民族主义觉醒」，其实不是。文化认同是「我归哪个群」的动态感觉——换了环境，认同会变。</p>
+                        <p>你在国外说自己是中国人，这不是「变得狭隘了」，是文化认同的正常运行机制。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 文化认同 + 文化休克U型曲线</span>
+                    <div class="layer-content">
+                        <p><strong>文化认同（Cultural Identity）</strong>是流动的，不是刻在石头上的。到了异文化环境，「我是中国人」这个身份突然变得特别强烈。</p>
+                        <p><strong>文化休克（Culture Shock）</strong>四阶段（奥贝格，1960）：</p>
+                        <table class="compare-table">
+                            <tr><th>阶段</th><th>时间</th><th>心理</th></tr>
+                            <tr><td>蜜月期</td><td>第1周～1个月</td><td>新鲜兴奋</td></tr>
+                            <tr><td>沮丧期</td><td>第1～6个月</td><td>焦虑想家（最难）</td></tr>
+                            <tr><td>调整期</td><td>第3～9个月</td><td>开始适应</td></tr>
+                            <tr><td>适应期</td><td>第6个月后</td><td>能正常生活</td></tr>
+                        </table>
+                        <p>「想吃火锅」通常出现在<strong>沮丧期</strong>——文化认同被激活，用来对抗异文化的不适应。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>文化认同定义：</strong>「我归哪个群」的动态感觉，非固定，流动</li>
+                                <li><strong>文化休克四阶段：</strong>蜜月期→沮丧期→调整期→适应期（U型曲线）</li>
+                                <li><strong>提出者：</strong>卡尔维罗·奥贝格（Kalervo Oberg，1960）</li>
+                                <li><strong>易错点：</strong>文化休克不是心理疾病，是正常反应；反向文化休克（回国后不适应）是续集</li>
+                                <li><strong>关联：</strong>文化认同越牢固，文化休克沮丧期越短</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题3 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">3</div>
+                <div class="q-title">为什么《还珠格格》在中国火遍天，美国人看不下去？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>《还珠格格》在中国是国民剧，但放到美国电视台，美国人看不懂也看不下去。</p>
+                        <p>反过来，《老友记》在中国也很火，但火的方式和在美国不一样——中国观众把它当「学英语神器」，美国观众把它当「生活镜像」。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 不是「质量不好」，是「文化密码不匹配」</span>
+                    <div class="layer-content">
+                        <p>文化产品跨国传播时，因为文化背景差异，外国观众看不懂「梗」、价值观和历史背景——产品吸引力下降，这就是<strong>文化折扣（Cultural Discount）</strong>。</p>
+                        <p>折扣越大，越难传播。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 文化折扣 + 霍夫斯泰德文化维度</span>
+                    <div class="layer-content">
+                        <p><strong>文化折扣（Cultural Discount）</strong>——科林·霍斯金斯（Colin Hoskins）1980年代提出：文化产品跨国传播时，因为文化背景差异，吸引力下降。</p>
+                        <p><strong>什么时候折扣大/小？</strong></p>
+                        <table class="compare-table">
+                            <tr><th></th><th>折扣小（易传播）</th><th>折扣大（难传播）</th></tr>
+                            <tr><td><strong>内容类型</strong></td><td>动作片、体育、自然纪录片</td><td>情景喜剧、历史剧、政治讽刺</td></tr>
+                            <tr><td><strong>原因</strong></td><td>靠画面，不靠文化梗</td><td>全靠文化背景才能懂</td></tr>
+                            <tr><td><strong>案例</strong></td><td>《卧虎藏龙》（武侠动作是通用语言）</td><td>《武林外传》（外国人完全不懂）</td></tr>
+                        </table>
+                        <p><strong>霍夫斯泰德文化维度</strong>可以解释：个人主义文化产品（美国电影）到集体主义文化（中国），折扣往往不大——因为个人主义是「强势叙事」，全世界都在被它影响。反过来，集体主义文化产品到个人主义文化，折扣很大。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>文化折扣定义：</strong>文化产品跨国传播时，因文化背景差异导致吸引力下降</li>
+                                <li><strong>提出者：</strong>科林·霍斯金斯（Colin Hoskins），1980年代</li>
+                                <li><strong>减少折扣的方法：</strong>Glocalization（全球本土化）——全球形式+本土内容</li>
+                                <li><strong>易错点：</strong>文化折扣不是「产品质量差」，是「文化密码不匹配」</li>
+                                <li><strong>关联：</strong>文化折扣 + 媒介帝国主义（强势文化产品折扣小）</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题4 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">4</div>
+                <div class="q-title">为什么跨国谈判这么难？美国人和中国人的「谈判逻辑」完全不一样？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>中美商务谈判的常见崩溃场景：</p>
+                        <ul style="padding-left:1.5rem;line-height:1.8;">
+                            <li>美国人想把「每个细节都写进合同」，中国人觉得「先把关系处好，合同是框架」</li>
+                            <li>美国人「到点就走」（单向时间观），中国人「把事谈完才算完」（多向时间观）</li>
+                            <li>美国人「直接说不同意」，中国人「先说再考虑考虑」</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 不是「谁对谁错」，是「操作系统」不一样</span>
+                    <div class="layer-content">
+                        <p>跨文化谈判的五大坑：决策方式、时间观念、信任建立、面子问题、非语言习惯。</p>
+                        <p>这些坑的背后，都有理论可以解释——霍尔的高低语境、霍夫斯泰德的文化维度、霍尔的时间观念。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 霍夫斯泰德文化维度在谈判中的应用</span>
+                    <div class="layer-content">
+                        <p><strong>权力距离（PDI）：</strong>高权力距离文化（中国、日本）谈判时非常在意「级别对等」——你派个经理去，对方来了个CEO，对方会觉得被轻视。</p>
+                        <p><strong>个人/集体主义（IDV）：</strong>个人主义文化（美国）谈判时「就事论事」；集体主义文化（中国）谈判时「先处关系，再谈事」。</p>
+                        <p><strong>不确定性规避（UAI）：</strong>高分文化（日本）谈判时想要「把所有细节都写清楚」；低分文化（美国、中国相对低）可以接受「框架协议」。</p>
+                        <p><strong>中国的文化维度分数（考试常考）：</strong>权力距离80（高）、个人主义20（低=集体主义）、长期导向87（很高）。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>霍夫斯泰德6维度：</strong>PDI权力距、IDV个人集、MAS男女性、UAI不确定、LTO长短期、IVR放纵束</li>
+                                <li><strong>最初4个维度：</strong>PDI、IDV、MAS、UAI（⑤⑥是后来加的，考辨析）</li>
+                                <li><strong>中国分数：</strong>PDI=80（高）、IDV=20（集体主义）、LTO=87（长期导向）</li>
+                                <li><strong>跨文化谈判应用：</strong>查霍夫斯泰德数据→了解高低语境→了解非语言习惯</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题5 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">5</div>
+                <div class="q-title">为什么西方媒体和中国媒体讲同一个事件，故事完全不一样？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>俄乌冲突：CNN观众看到的是「俄罗斯侵略，乌克兰抵抗」；RT观众看到的是「北约东扩逼迫俄罗斯，西方双重标准」。</p>
+                        <p>同一个事件，在不同的媒体生态圈里呈现为<strong>完全不同的故事</strong>。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 不是「谁在说谎」，是「叙事框架」不一样</span>
+                    <div class="layer-content">
+                        <p>国际传播格局正从「西方垄断」走向「多元竞争」——但西方仍然最强，新兴力量还在追赶。</p>
+                        <p>每个媒体都有自己的「叙事框架」，这个框架由文化、政治、历史共同决定。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 文化霸权 + 媒介帝国主义 + 国际传播格局</span>
+                    <div class="layer-content">
+                        <p><strong>文化霸权（Cultural Hegemony）</strong>——葛兰西（Gramsci）在《狱中札记》提出：最厉害的统治，是让被统治者<strong>自愿接受</strong>不平等秩序，觉得「这很正常」。</p>
+                        <p><strong>媒介帝国主义（Media Imperialism）</strong>——席勒（Schiller）：强势文化的媒介产品（好莱坞、CNN）全球扩张，挤压弱势文化媒介的生存空间。</p>
+                        <p><strong>两者关系：</strong>文化霸权是「理论根源」，媒介帝国主义是「现实表现」。考试问「席勒的理论基础是什么？」——答：葛兰西的文化霸权。</p>
+                        <p><strong>当前国际传播格局：</strong>西方仍强（CNN、BBC、好莱坞），但中国（CGTN、TikTok）、卡塔尔（半岛电视台）、俄罗斯（RT）正在崛起，格局走向多极化。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>文化霸权提出者：</strong>安东尼奥·葛兰西（Gramsci），《狱中札记》</li>
+                                <li><strong>核心特征：</strong>「自愿性」——被统治者自愿接受不平等（不是强制）</li>
+                                <li><strong>媒介帝国主义提出者：</strong>赫伯特·席勒（Schiller），《大众传播与美国帝国》</li>
+                                <li><strong>NWICO：</strong>新世界信息传播秩序，1980年代联合国教科文组织提出，发达国家反对，美国退出UNESCO</li>
+                                <li><strong>当前格局：</strong>西方主导但多元化发展，不选极端选项</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题6 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">6</div>
+                <div class="q-title">为什么留学生到了国外，有人「融入得很好」，有人「只跟中国人玩」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>同样是中国留学生，面对异文化有不同的应对策略：</p>
+                        <ul style="padding-left:1.5rem;line-height:1.8;">
+                            <li>A：完全不说中文、只交外国朋友、觉得中国文化「落后」（同化）</li>
+                            <li>B：既说中文也交外国朋友、双语双文化（整合，最健康）</li>
+                            <li>C：只说中文、只和中国人来往（分离）</li>
+                            <li>D：既不会说中文也不被住在地接受（边缘化，最惨）</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 没有对错，只有「适不适合」</span>
+                    <div class="layer-content">
+                        <p>文化适应（Acculturation）不是「必须融入」，而是找到适合自己的策略。</p>
+                        <p>但研究显示：<strong>整合策略（Integration）</strong>心理健康最好，边缘化最差。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 贝利文化适应四策略</span>
+                    <div class="layer-content">
+                        <p><strong>约翰·W·贝利（John W. Berry）</strong>用两个维度（维持原文化？× 接触新文化？）画出2×2矩阵：</p>
+                        <table class="compare-table">
+                            <tr><th>策略</th><th>维持原文化</th><th>接受新文化</th><th>心理健康</th></tr>
+                            <tr><td><strong>同化（Assimilation）</strong></td><td>❌</td><td>✅</td><td>⚠️ 中等</td></tr>
+                            <tr><td><strong>整合（Integration）</strong></td><td>✅</td><td>✅</td><td>✅ 最好</td></tr>
+                            <tr><td><strong>分离（Separation）</strong></td><td>✅</td><td>❌</td><td>⚠️ 中等</td></tr>
+                            <tr><td><strong>边缘化（Marginalization）</strong></td><td>❌</td><td>❌</td><td>❌ 最差</td></tr>
+                        </table>
+                        <p><strong>关联：</strong>文化休克的「沮丧期」，如果选择分离策略，休克会持续更久；选择整合，恢复更快。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>贝利四策略：</strong>同化、整合、分离、边缘化（2×2矩阵）</li>
+                                <li><strong>最优策略：</strong>整合（Integration），双语双文化</li>
+                                <li><strong>最差策略：</strong>边缘化（Marginalization），两头都失去</li>
+                                <li><strong>提出者：</strong>约翰·W·贝利（John W. Berry），1990年代</li>
+                                <li><strong>关联：</strong>与ICC三维度（知识+情感+行为）结合考大题</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题7 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">7</div>
+                <div class="q-title">为什么我们总觉得「自己文化最好」，别人文化「奇怪」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>第一次吃奶酪，脱口而出：「这什么味道，太难吃了吧！」——这不是「恶意」，是<strong>民族中心主义（Ethnocentrism）</strong>在起作用。</p>
+                        <p>法国朋友也说：「你们居然吃皮蛋？那个味道才奇怪吧！」——一样的心理。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 不是「坏人专属」，是「人类默认设置」</span>
+                    <div class="layer-content">
+                        <p>民族中心主义不是「恶意」，是大脑「分类认知」的自然结果——以自己文化为尺子，量别人都短一截。</p>
+                        <p>需要警惕，但不是「病态」。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 民族中心主义 → 刻板印象 → 偏见 → 歧视（三步递进）</span>
+                    <div class="layer-content">
+                        <p><strong>三步递进（考试必考）：</strong></p>
+                        <table class="compare-table">
+                            <tr><th>阶段</th><th>层次</th><th>是什么</th><th>严重程度</th></tr>
+                            <tr><td><strong>刻板印象</strong></td><td>认知（想）</td><td>脑子里给一类人贴标签</td><td>较轻（但危险）</td></tr>
+                            <tr><td><strong>偏见</strong></td><td>态度（感）</td><td>带着预设态度去对待对方</td><td>中等</td></tr>
+                            <tr><td><strong>歧视</strong></td><td>行为（做）</td><td>因为偏见做出不公平行为</td><td>严重（可能违法）</td></tr>
+                        </table>
+                        <p><strong>文化相对主义</strong>是民族中心主义的直接对立面：不用自己文化的尺子量别人，理解差异。</p>
+                        <p><strong>跨文化传播能力（ICC）</strong>三维度：知识（知道差异）+ 情感（克服民族中心主义）+ 行为（实际做到）。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>民族中心主义定义：</strong>以自己文化为尺子评判其他文化（Ethnocentrism）</li>
+                                <li><strong>提出者：</strong>威廉·格雷厄姆·萨姆纳（Sumner，1906）</li>
+                                <li><strong>三步递进：</strong>刻板印象（认知）→偏见（态度）→歧视（行为）</li>
+                                <li><strong>易错点：</strong>民族中心主义不是「病态」，是普遍存在的心理习惯，需要警惕</li>
+                                <li><strong>对立概念：</strong>文化相对主义（不用尺子，理解差异）</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题8 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">8</div>
+                <div class="q-title">数字时代：为什么AI翻译会把「玩笑话」翻译成「攻击性语言」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>用AI翻译软件把中文评论翻译成英文，想和外国网友交流——但AI把一句「正常的、带点玩笑意思」的话翻译成了「攻击性语言」。</p>
+                        <p>外国网友看后发帖炎上，事情越来越大。</p>
+                        <p>这就是<strong>数字时代跨文化新议题</strong>的典型现场。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 技术没有减少误解，反而在某些情境下放大了误解</span>
+                    <div class="layer-content">
+                        <p>数字时代让跨文化传播变得「更快、更广、更碎」——带来了新机遇，也带来了前所未有的新挑战。</p>
+                        <p><strong>四大新议题：</strong>算法偏见、Deepfake、数字殖民、网络民族主义。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 算法偏见 + 媒介素养 + ICC新维度</span>
+                    <div class="layer-content">
+                        <p><strong>算法偏见：</strong>AI推荐算法放大文化偏见——人脸识别对深色皮肤准确率更低，机器翻译对高语境文化的「言外之意」理解能力差。</p>
+                        <p><strong>翻译理论：</strong>尤金·奈达（Nida）的「动态对等（Dynamic Equivalence）」——翻译的目标不是字面对应，而是让目标读者产生与源语读者<strong>相同的感受和反应</strong>。AI翻译目前还做不到这一点。</p>
+                        <p><strong>媒介素养：</strong>应对数字时代跨文化新议题的根本方法——能识别Deepfake、能理解算法偏见、能批判性看待网络民族主义。</p>
+                        <p><strong>ICC的新维度：</strong>数字时代的跨文化传播能力，需要加上「数字媒介素养」这一新维度。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>数字时代四大新议题：</strong>算法偏见、Deepfake、数字殖民、网络民族主义</li>
+                                <li><strong>奈达动态对等：</strong>翻译目标是效果对等，不是字面对应（1964）</li>
+                                <li><strong>翻译双策略：</strong>归化（Domestication）+ 异化（Foreignization）</li>
+                                <li><strong>ICC新维度：</strong>数字媒介素养成为ICC的新组成部分</li>
+                                <li><strong>关联：</strong>数字殖民 = 媒介帝国主义在数字时代的升级版</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题9 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">9</div>
+                <div class="q-title">为什么爱德华·T·霍尔被称为「跨文化传播学科奠基人」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>今天所有跨文化传播教材第一章，几乎都会讲霍尔的「高/低语境文化」。</p>
+                        <p>但霍尔的贡献不止这一个——他还有时间观念（单向/多向）、空间观念（近体学）、《无声的语言》（1959）。</p>
+                        <p>为什么一个人能有这么多贡献？</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 他让「隐形的文化习惯」变成了「可见的知识」</span>
+                    <div class="layer-content">
+                        <p>1950年代，美国外交官和商人被派到世界各地，任务失败率极高——不是不努力，而是「好心办坏事」。</p>
+                        <p>美国政府请霍尔研究：为什么受过最好教育的美国人，到了国外反而「不会做人」？</p>
+                        <p>霍尔发现：美国人的文化习惯是「隐形」的——他们意识不到自己和别人的差异。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 霍尔「四大发明」</span>
+                    <div class="layer-content">
+                        <p><strong>①《无声的语言》（1959）：</strong>总纲——提出「隐性文化」概念，说传播大量依赖「不说的部分」。跨文化传播正式成为独立学科。</p>
+                        <p><strong>② 高/低语境文化（1976）：</strong>最核心延伸——信息分配在不同路径上（跷跷板模型）。</p>
+                        <p><strong>③ 时间观念（1983）：</strong>时间维度展开——单向时间（美国，一次做一件事）vs 多向时间（拉美，时间弹性）。</p>
+                        <p><strong>④ 空间观念/近体学（1966）：</strong>空间维度展开——不同文化对「安全距离」的定义不同。</p>
+                        <p><strong>⚠️ 两个霍尔！</strong>本题是<strong>爱德华·T·霍尔</strong>（高/低语境）；另一个是<strong>斯图亚特·霍尔</strong>（编码/解码）。看理论内容区分，不要搞混。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>霍尔四大贡献：</strong>1959无声的语言、1976高/低语境、1966空间观念、1983时间观念</li>
+                                <li><strong>学科地位：</strong>1959《无声的语言》出版，跨文化传播正式成为独立学科</li>
+                                <li><strong>核心洞察：</strong>「隐性文化」——文化习惯像隐形眼镜，自己看不见，但影响一切</li>
+                                <li><strong>两个霍尔区分：</strong>爱德华·T·霍尔（跨文化）+ 斯图亚特·霍尔（编码解码），不要搞混</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 问题10 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">10</div>
+                <div class="q-title">为什么萨义德的《东方学》是「文化霸权在东西方关系中的具体应用」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>西方电影里的阿拉伯人：要么是恐怖分子，要么是石油大亨，要么是骑骆驼的原始人。</p>
+                        <p>真实的中东：有古老的文明、丰富的文化、复杂的社会——但西方观众看到的不是这些。</p>
+                        <p>这就是<strong>东方学（Orientalism）</strong>的运作机制。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 西方通过学术和媒介，「建构」了一个「东方」</span>
+                    <div class="layer-content">
+                        <p>萨义德（Edward Said）在《东方学》（1978）里指出：西方通过学术、文学、电影，把「东方」建构为「落后、非理性、需要被拯救」的他者。</p>
+                        <p>这不是「误解」，是<strong>系统性的建构</strong>——服务于西方的文化霸权和政治利益。</p>
+                    </div>
+                </div>
+
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 东方学 + 文化霸权 + 后殖民理论</span>
+                    <div class="layer-content">
+                        <p><strong>东方学（Orientalism）</strong>——萨义德（1978）：西方对东方的学术研究，本质上是一种「权力话语」——西方通过「研究东方」来「定义东方」，从而维持自己的文化霸权。</p>
+                        <p><strong>与文化霸权的关系：</strong>萨义德的《东方学》是葛兰西文化霸权理论在东西方关系中的具体应用——西方通过学术和文化产品，让东方人自己也相信「东方是落后的」。</p>
+                        <p><strong>后殖民理论：</strong>萨义德是后殖民理论的奠基人之一。后殖民理论关注：殖民地独立后，殖民者的文化影响如何持续？</p>
+                        <p><strong>关联：</strong>东方学 + 媒介表征（Media Representation）——大众传媒是刻板印象的主要来源，东方学是这套刻板印象的「学术包装」。</p>
+                    </div>
+                </div>
+
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>萨义德：</strong>《东方学》（Orientalism，1978），后殖民理论奠基人</li>
+                                <li><strong>东方学核心论点：</strong>西方通过学术和文化产品「建构」了一个「落后、非理性的东方」，服务于文化霸权</li>
+                                <li><strong>与文化霸权关系：</strong>东方学是葛兰西文化霸权在东西方关系中的具体应用</li>
+                                <li><strong>关联理论：</strong>媒介表征、刻板印象、后殖民理论</li>
+                                <li><strong>当代意义：</strong>理解西方媒体对中国报道的「框架」，东方学是重要理论工具</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- 问题11 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">11</div>
+                <div class="q-title">为什么美国人「10点」就是10点整，墨西哥人「10点」是「10点左右」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>霍尔约了墨西哥同事上午10点开会，自己10点准时到，等了40分钟人才来。</p>
+                        <p>墨西哥同事很困惑：「才过了40分钟而已啊，你为什么这么着急？」</p>
+                        <p>同样的「10点」，两种理解——这不是「守不守时」，是两种文化对「时间」的理解根本不同。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 时间不是「客观存在」，是「文化建构」</span>
+                    <div class="layer-content">
+                        <p>爱德华·T·霍尔在《隐藏的维度》（1983）里提出：时间观念分为两种——</p>
+                        <p><strong>单向时间观（Monochronic）：</strong>时间=直线，一次做一件事，守时，计划优先（美国、德国）。</p>
+                        <p><strong>多向时间观（Polychronic）：</strong>时间=弹性网，同时处理多件事，关系优先，时间灵活（拉美、中东）。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 霍尔时间观念 + 高/低语境的关联</span>
+                    <div class="layer-content">
+                        <p><strong>单向时间 = 低语境的时间版本：</strong>一次做一件事，像低语境文化「一次说一件事」。</p>
+                        <p><strong>多向时间 = 高语境的时间版本：</strong>同时处理多件事，关系优先，像高语境文化「语境优先」。</p>
+                        <table class="compare-table">
+                            <tr><th></th><th>单向时间观</th><th>多向时间观</th></tr>
+                            <tr><td><strong>核心特征</strong></td><td>一次做一件事，守时</td><td>同时做多件事，时间灵活</td></tr>
+                            <tr><td><strong>代表文化</strong></td><td>美国、德国、北欧</td><td>拉美、中东、南欧</td></tr>
+                            <tr><td><strong>谈判风格</strong></td><td>到点就走，不管谈完没有</td><td>事情谈完才走，不管几点</td></tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>霍尔时间观念：</strong>单向时间（Monochronic）vs 多向时间（Polychronic），1983年《隐藏的维度》</li>
+                                <li><strong>关联：</strong>单向=低语境的时间版；多向=高语境的时间版</li>
+                                <li><strong>考试应用：</strong>分析「为什么跨国会议总是超时/早结束」</li>
+                                <li><strong>提出者：</strong>爱德华·T·霍尔（Edward T. Hall）</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题12 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">12</div>
+                <div class="q-title">为什么美国人聊天站1米外，拉美人站30厘米内？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>美国人聊天时站1米外，觉得这是「安全距离」。</p>
+                        <p>拉美人聊天时站30厘米内，觉得「距离远了就是不亲近」。</p>
+                        <p>两人聊天，一个不停后退，一个不停靠近——最后美国人贴到了墙上。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 空间观念也是「文化建构」的</span>
+                    <div class="layer-content">
+                        <p>霍尔在《隐藏的维度》（1966）里提出「近体学（Proxemics）」——不同文化对「安全距离」的定义不同。</p>
+                        <p>这和高/低语境、单向/多向时间一样，都是「隐性文化」的一部分。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 霍尔空间观念（近体学）</span>
+                    <div class="layer-content">
+                        <p><strong>近体学（Proxemics）</strong>——霍尔（1966）：不同文化对「个人空间」的定义不同。</p>
+                        <p><strong>四种距离（霍尔提出）：</strong></p>
+                        <table class="compare-table">
+                            <tr><th>距离</th><th>范围</th><th>适用场景</th></tr>
+                            <tr><td>亲密距离</td><td>0-45cm</td><td>家人、恋人</td></tr>
+                            <tr><td>个人距离</td><td>45-120cm</td><td>朋友、熟人</td></tr>
+                            <tr><td>社交距离</td><td>1.2-3.6m</td><td>商务、正式场合</td></tr>
+                            <tr><td>公共距离</td><td>3.6m以上</td><td>公开演讲</td></tr>
+                        </table>
+                        <p><strong>文化差异：</strong>高语境文化（中国、拉美）的个人距离偏小；低语境文化（美国、北欧）的个人距离偏大。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>近体学（Proxemics）：</strong>霍尔（1966）《隐藏的维度》，研究空间观念</li>
+                                <li><strong>四种距离：</strong>亲密/个人/社交/公共（考试可能考排序）</li>
+                                <li><strong>文化差异：</strong>高语境文化个人距离偏小，低语境偏大</li>
+                                <li><strong>关联：</strong>空间观念是「隐性文化」在空间维度的体现</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题13 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">13</div>
+                <div class="q-title">为什么「文化相对主义」是跨文化传播的「黄金法则」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>第一次吃奶酪，脱口而出：「这什么味道，太难吃了吧！」</p>
+                        <p>法国朋友也说：「你们居然吃皮蛋？那个味道才奇怪吧！」</p>
+                        <p>两边都没有恶意，但都在用自己文化的标准评判对方。</p>
+                        <p><strong>文化相对主义</strong>就是用来打破这个循环的。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 不是「我觉得你不对」，而是「我们的『好吃』标准不一样」</span>
+                    <div class="layer-content">
+                        <p>文化相对主义（Cultural Relativism）：不用自己文化的尺子量别人，理解差异。</p>
+                        <p>这是民族中心主义（Ethnocentrism）的直接对立面。</p>
+                        <p><strong>易错点：</strong>文化相对主义 ≠ 「什么都好、什么都接受」。它说的是「理解」，不是「认同」。你可以理解一种文化实践，同时不认同它。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 文化相对主义 + 民族中心主义 + 跨文化传播能力</span>
+                    <div class="layer-content">
+                        <p><strong>文化相对主义</strong>是跨文化传播的「黄金法则」——它让你跳出「我的文化最好」的陷阱，真正理解差异。</p>
+                        <p><strong>与民族中心主义的关系：</strong>直接对立。民族中心主义=用自己文化当尺子；文化相对主义=不用尺子，理解差异。</p>
+                        <p><strong>与ICC的关系：</strong>ICC的「情感维度」就是「克服民族中心主义、实践文化相对主义的能力」。知识再多，如果情感上做不到文化相对主义，ICC还是不行。</p>
+                        <p><strong>提出者：</strong>弗朗茨·博厄斯（Franz Boas，20世纪初），后来被玛格丽特·米德（Margaret Mead）等人类学家发扬光大。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>文化相对主义定义：</strong>不用自己文化的标准评判其他文化，理解差异</li>
+                                <li><strong>提出者：</strong>弗朗茨·博厄斯（Boas），20世纪初</li>
+                                <li><strong>与民族中心主义：</strong>直接对立（辨析题高频）</li>
+                                <li><strong>易错点：</strong>文化相对主义≠「什么都好」，是「理解但不一定认同」</li>
+                                <li><strong>ICC关联：</strong>情感维度的核心就是实践文化相对主义</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题14 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">14</div>
+                <div class="q-title">为什么跨文化传播能力（ICC）不只是「知识」，还要有「情感」和「行为」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>有人看了很多跨文化传播的书，知识很丰富，但一到真实跨文化交流场景就「懵」——不知道怎么应用。</p>
+                        <p>有人知识不多，但情感上很开放，愿意尝试，反而跨文化交流得很好。</p>
+                        <p>这说明：<strong>ICC不只是知识，是知识+情感+行为的三位一体。</strong></p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · ICC三维度缺一不可</span>
+                    <div class="layer-content">
+                        <p>跨文化传播能力（Intercultural Communication Competence, ICC）包含三个维度：</p>
+                        <table class="compare-table">
+                            <tr><th>维度</th><th>是什么</th><th>举例</th></tr>
+                            <tr><td><strong>知识维度</strong></td><td>知道文化差异是什么</td><td>知道高/低语境文化的区别</td></tr>
+                            <tr><td><strong>情感维度</strong></td><td>愿意克服民族中心主义</td><td>不觉得自己的文化最好</td></tr>
+                            <tr><td><strong>行为维度</strong></td><td>实际能做到跨文化适应</td><td>能在异文化里正常生活</td></tr>
+                        </table>
+                        <p>三维度缺一不可。知识再多，情感上克服不了民族中心主义，还是不行；情感再开放，行为上做不到，也没用。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · ICC三维度 + 贝利四策略 + 跨文化传播能力提升方法</span>
+                    <div class="layer-content">
+                        <p><strong>ICC三维度（考试必考）：</strong></p>
+                        <p>① <strong>知识维度：</strong>认知层面——知道文化差异的存在和表现（如霍尔的高/低语境、霍夫斯泰德的文化维度）。</p>
+                        <p>② <strong>情感维度：</strong>态度层面——克服民族中心主义，愿意理解和尊重差异（文化相对主义的实践）。</p>
+                        <p>③ <strong>行为维度：</strong>技能层面——实际能做到跨文化适应（如贝利四策略中的「整合策略」）。</p>
+                        <p><strong>如何提升ICC？</strong>①学习理论知识；②接触异文化人群（不是只看书）；③反思自己的文化假设；④练习跨文化沟通技能。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>ICC定义：</strong>Intercultural Communication Competence，跨文化传播能力</li>
+                                <li><strong>三维度：</strong>知识（知道差异）+ 情感（克服民族中心主义）+ 行为（实际做到）</li>
+                                <li><strong>提出者：</strong>多个学者贡献，考试常考「三维度」内容</li>
+                                <li><strong>提升方法：</strong>学习理论+接触异文化+反思假设+练习技能</li>
+                                <li><strong>关联：</strong>ICC三维度与贝利四策略结合考大题</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题15 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">15</div>
+                <div class="q-title">为什么「全球本土化（Glocalization）」是应对文化折扣的最佳策略？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>麦当劳在中国卖「麦辣鸡腿堡」，在印度卖「麦香鸡」（不含牛肉），在中东卖「麦汉堡」（符合清真）。</p>
+                        <p>同样的品牌，不同的本地化内容——这就是<strong>全球本土化（Glocalization）</strong>。</p>
+                        <p>它让文化折扣减小，因为产品既有「全球水准」，又没有「文化门槛」。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 全球化不是「一刀切」，是「全球形式+本土内容」</span>
+                    <div class="layer-content">
+                        <p>Glocalization = Global + Localization。</p>
+                        <p>核心逻辑：全球品牌、全球水准，但内容要本土化，让当地消费者没有文化门槛。</p>
+                        <p>这是应对文化折扣的最有效策略——不是「强行输出自己的文化」，而是「用对方能理解的方式表达」。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · Glocalization + 文化折扣 + 媒介帝国主义</span>
+                    <div class="layer-content">
+                        <p><strong>Glocalization（全球本土化）</strong>——罗兰·罗伯逊（Roland Robertson，1990年代）提出：全球化不是「一刀切」，是「全球」和「本土」的结合。</p>
+                        <p><strong>应对文化折扣：</strong>Glocalization是减小文化折扣的最佳策略——全球形式（让产品有国际水准）+ 本土内容（让当地消费者没有文化门槛）。</p>
+                        <p><strong>与媒介帝国主义的关系：</strong>批评者认为Glocalization是「更隐蔽的媒介帝国主义」——表面上是本土化，实际上是全球资本对本土市场的渗透。这场争论在学界还在继续。</p>
+                        <p><strong>案例：</strong>《卧虎藏龙》= Glocalization成功案例（全球水准的武侠动作 + 中国哲学内核，但动作戏足够多，让外国观众不觉得无聊）。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>Glocalization：</strong>Global + Localization，全球本土化</li>
+                                <li><strong>提出者：</strong>罗兰·罗伯逊（Roland Robertson，1990年代）</li>
+                                <li><strong>核心逻辑：</strong>全球形式 + 本土内容，减小文化折扣</li>
+                                <li><strong>案例：</strong>麦当劳本土化菜单、《卧虎藏龙》</li>
+                                <li><strong>批判观点：</strong>有人认为Glocalization是「更隐蔽的媒介帝国主义」</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题16 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">16</div>
+                <div class="q-title">什么是NWICO？为什么美国在1980年代退出了联合国教科文组织？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>1980年代，联合国教科文组织（UNESCO）提出「新世界信息传播秩序（NWICO）」——要求建立更平等的国际传播格局，减少西方（尤其是美国）的媒介垄断。</p>
+                        <p>美国和英国强烈反对，然后<strong>退出了UNESCO</strong>。</p>
+                        <p>这不是「小事」——这是全球南方国家和西方发达国家在传播权力上的正面冲突。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · NWICO是发展中国家对「媒介帝国主义」的集体反抗</span>
+                    <div class="layer-content">
+                        <p>NWICO（New World Information and Communication Order）= 新世界信息传播秩序。</p>
+                        <p>核心诉求：国际传播格局不应该由西方垄断，发展中国家应该有更多话语权。</p>
+                        <p>但这个诉求触动了西方（尤其是美国）的利益——美国的好莱坞、CNN、硅谷平台是全球传播格局的主导者。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · NWICO + 麦克布莱德报告 + 媒介帝国主义</span>
+                    <div class="layer-content">
+                        <p><strong>NWICO（新世界信息传播秩序）：</strong>1980年代联合国教科文组织提出，目的是建立更平等的国际传播格局。</p>
+                        <p><strong>麦克布莱德报告（1980）：</strong>UNESCO委托爱尔兰学者麦克布莱德（Sean MacBride）撰写，系统分析了全球传播不平等现状，提出了NWICO的具体建议。</p>
+                        <p><strong>结果：</strong>美国和英国反对NWICO，认为它「限制新闻自由」，然后退出了UNESCO（美国2011年重新加入，2017年又退出，2023年再次重新加入——这场拉锯还在继续）。</p>
+                        <p><strong>与媒介帝国主义的关系：</strong>NWICO是发展中国家对媒介帝国主义的集体反抗。但NWICO在1980年代失败了——因为西方反对，也因为发展中国家内部不团结。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>NWICO：</strong>New World Information and Communication Order，新世界信息传播秩序</li>
+                                <li><strong>麦克布莱德报告：</strong>1980年UNESCO发布，系统分析全球传播不平等</li>
+                                <li><strong>结果：</strong>美国、英国反对并退出UNESCO（1984-2003，2017-2023）</li>
+                                <li><strong>失败原因：</strong>西方反对 + 发展中国家内部分歧 + 冷战背景</li>
+                                <li><strong>当代意义：</strong>CGTN、TikTok的崛起是「市场力量推动的自发版NWICO」</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题17 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">17</div>
+                <div class="q-title">为什么媒介素养在数字时代变得前所未有重要？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>Deepfake视频越来越逼真，普通人根本分不清真假。</p>
+                        <p>算法推荐让你只看到和自己观点相似的内容（信息茧房）。</p>
+                        <p>跨国虚假信息在社交媒体上快速传播，加剧跨文化冲突。</p>
+                        <p>这些都是数字时代的新挑战——应对方法只有一个：<strong>提升全民媒介素养</strong>。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 媒介素养是数字时代ICC的「新维度」</span>
+                    <div class="layer-content">
+                        <p>传统媒介素养：能识别媒体偏见、能批判性看待媒体内容。</p>
+                        <p>数字时代媒介素养：还能识别Deepfake、能理解算法偏见、能批判性看待社交媒体上的民族主义情绪。</p>
+                        <p>这是跨文化传播能力（ICC）在数字时代需要新增的维度。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 媒介素养 + 信息茧房 + 数字时代跨文化新议题</span>
+                    <div class="layer-content">
+                        <p><strong>媒介素养（Media Literacy）：</strong>批判性理解、使用、创造媒介内容的能力。</p>
+                        <p><strong>数字时代新挑战：</strong></p>
+                        <table class="compare-table">
+                            <tr><th>挑战</th><th>是什么</th><th>影响</th></tr>
+                            <tr><td>算法偏见</td><td>AI推荐算法放大文化偏见</td><td>跨文化误解加剧</td></tr>
+                            <tr><td>Deepfake</td><td>AI生成的虚假视频/音频</td><td>虚假信息跨国传播</td></tr>
+                            <tr><td>信息茧房</td><td>算法让你只看到相似内容</td><td>极化、回音室效应</td></tr>
+                            <tr><td>网络民族主义</td><td>社交媒体放大民族主义情绪</td><td>跨文化冲突新火源</td></tr>
+                        </table>
+                        <p><strong>应对方法：</strong>提升全民媒介素养——从小学开始教批判性思维，教如何识别虚假信息，教如何理解算法。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>媒介素养定义：</strong>批判性理解、使用、创造媒介内容的能力</li>
+                                <li><strong>数字时代新挑战：</strong>算法偏见、Deepfake、信息茧房、网络民族主义</li>
+                                <li><strong>ICC新维度：</strong>数字媒介素养成为ICC的新组成部分</li>
+                                <li><strong>应对方法：</strong>从小学开始教媒介素养，提升全民批判性思维</li>
+                                <li><strong>关联：</strong>媒介素养 + 文化相对主义 + ICC三维度</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题18 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">18</div>
+                <div class="q-title">为什么翻译不是「字对字换语言」，而是「效果对效果换文化」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>「It's raining cats and dogs.」直译成中文是「下着猫和狗的雨」——中国读者完全看不懂。</p>
+                        <p>但翻译成「倾盆大雨」，中国读者立刻懂了——因为感受到了「雨下得很大」的效果。</p>
+                        <p>这就是<strong>动态对等（Dynamic Equivalence）</strong>——翻译的目标不是形式对应，而是效果对应。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 翻译是跨文化传播的「第一道关口」</span>
+                    <div class="layer-content">
+                        <p>翻不好，传播失败——你的文化产品在对方文化里完全失效。</p>
+                        <p>动态对等就是这道关口的解决方案：让目标读者产生与源语读者<strong>相同的感受和反应</strong>。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 奈达动态对等 + 归化/异化 + 翻译与ICC</span>
+                    <div class="layer-content">
+                        <p><strong>尤金·A·奈达（Eugene A. Nida）</strong>——1964年提出「动态对等（Dynamic Equivalence）」：翻译的目标不是字面对应，而是让目标读者产生与源语读者相同的感受和反应。</p>
+                        <p><strong>翻译双策略：</strong></p>
+                        <p>① <strong>归化（Domestication）：</strong>把外来文化「本土化」，让目标读者觉得「这是自己人写的」。</p>
+                        <p>② <strong>异化（Foreignization）：</strong>保留外来文化的「异质感」，让读者感受到「这是外来的」。</p>
+                        <p><strong>与ICC的关系：</strong>翻译是ICC「行为维度」的核心技能——光有知识、光有意愿，但翻译不到位，所有努力都打折扣。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>奈达动态对等：</strong>翻译目标是效果对等，不是字面对应（1964）</li>
+                                <li><strong>翻译双策略：</strong>归化（Domestication）+ 异化（Foreignization）</li>
+                                <li><strong>与高/低语境关系：</strong>高语境文化文本翻译时信息流失更多（隐性意义难捕捉）</li>
+                                <li><strong>与ICC关系：</strong>翻译是ICC行为维度的核心技能</li>
+                                <li><strong>当代挑战：</strong>AI翻译还做不到真正的「动态对等」，高语境文化的「言外之意」是难点</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题19 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">19</div>
+                <div class="q-title">为什么「文化」的定义会影响整个跨文化传播研究？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>泰勒（Edward Tylor，1871）在《原始文化》里第一次给出文化的系统定义：「文化是一个复杂的整体，包括知识、信仰、艺术、道德、法律、习俗……」</p>
+                        <p>这个定义影响了后来所有跨文化传播研究——因为如果你不知道「什么是文化」，你就没法研究「文化之间怎么传播」。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 文化是「习得的」，不是「天生的」——这是跨文化传播能成立的前提</span>
+                    <div class="layer-content">
+                        <p>文化的核心特征：<strong>是习得的，不是天生的</strong>。</p>
+                        <p>这意味着：文化是可以改变的，文化之间是可以通过学习和交流来相互理解的。</p>
+                        <p>如果文化是「天生的、不可改变的」，那跨文化传播就不可能了。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 文化的定义 + 文化的特征 + 文化认同</span>
+                    <div class="layer-content">
+                        <p><strong>泰勒定义（1871）：</strong>「文化是一个复杂的整体，包括知识、信仰、艺术、道德、法律、习俗，以及作为社会成员的人所获得的其他任何能力、习惯。」</p>
+                        <p><strong>文化的核心特征：</strong></p>
+                        <table class="compare-table">
+                            <tr><th>特征</th><th>含义</th></tr>
+                            <tr><td>习得性</td><td>文化是学来的，不是天生的</td></tr>
+                            <tr><td>共享性</td><td>文化是一群人共享的</td></tr>
+                            <tr><td>传递性</td><td>文化可以通过学习传递</td></tr>
+                            <tr><td>适应性</td><td>文化会随时间变化</td></tr>
+                        </table>
+                        <p><strong>与跨文化传播的关系：</strong>文化的「习得性」和「传递性」是跨文化传播能成立的理论前提。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>泰勒文化定义：</strong>1871年《原始文化》，「文化是一个复杂的整体……」</li>
+                                <li><strong>文化核心特征：</strong>习得性（最重要）、共享性、传递性、适应性</li>
+                                <li><strong>理论前提：</strong>「习得性」是跨文化传播能成立的前提</li>
+                                <li><strong>关联：</strong>文化定义 → 文化认同 → 跨文化传播能力</li>
+                                <li><strong>考试提示：</strong>文化定义题常考泰勒的原始定义，要会默写关键词</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题20 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">20</div>
+                <div class="q-title">总结篇：跨文化传播的核心理论框架是什么？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>学了这么多理论，考试时怎么快速回忆？怎么把理论串起来答题？</p>
+                        <p>这一条是<strong>总结篇</strong>——把跨文化传播的核心理论整理成一个框架，方便记忆和考试应用。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 用「一条主线、四大板块」串起所有理论</span>
+                    <div class="layer-content">
+                        <p><strong>一条主线：</strong>文化差异的存在 → 文化差异的表现 → 文化差异带来的影响 → 如何应对文化差异</p>
+                        <p><strong>四大板块：</strong></p>
+                        <p>① <strong>文化差异的表现：</strong>霍尔（高/低语境、时间、空间）、霍夫斯泰德（文化维度）</p>
+                        <p>② <strong>文化差异的影响：</strong>文化休克、文化折扣、文化霸权、民族中心主义</p>
+                        <p>③ <strong>应对文化差异：</strong>文化适应（贝利四策略）、ICC三维度、文化相对主义</p>
+                        <p>④ <strong>当代新议题：</strong>NWICO、媒介帝国主义、Glocalization、数字时代新议题</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 核心理论框架速查表</span>
+                    <div class="layer-content">
+                        <p><strong>考试速查表（按出现频率排序）：</strong></p>
+                        <table class="compare-table">
+                            <tr><th>理论</th><th>提出者</th><th>年份</th><th>考试频率</th></tr>
+                            <tr><td>高/低语境文化</td><td>爱德华·T·霍尔</td><td>1976</td><td>⭐⭐⭐⭐⭐</td></tr>
+                            <tr><td>文化维度理论</td><td>霍夫斯泰德</td><td>1980（4维度），后来6维度</td><td>⭐⭐⭐⭐⭐</td></tr>
+                            <tr><td>文化休克</td><td>奥贝格</td><td>1960</td><td>⭐⭐⭐⭐</td></tr>
+                            <tr><td>文化折扣</td><td>霍斯金斯</td><td>1980年代</td><td>⭐⭐⭐⭐</td></tr>
+                            <tr><td>文化霸权</td><td>葛兰西</td><td>《狱中札记》</td><td>⭐⭐⭐⭐</td></tr>
+                            <tr><td>贝利四策略</td><td>约翰·W·贝利</td><td>1990年代</td><td>⭐⭐⭐⭐</td></tr>
+                            <tr><td>ICC三维度</td><td>多个学者</td><td>—</td><td>⭐⭐⭐</td></tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>一条主线：</strong>差异存在→差异表现→差异影响→应对差异</li>
+                                <li><strong>四大板块：</strong>表现/影响/应对/新议题</li>
+                                <li><strong>最高频5个理论：</strong>高/低语境、文化维度、文化休克、文化折扣、贝利四策略</li>
+                                <li><strong>答题框架：</strong>现象描述→理论解释→案例佐证→对策建议</li>
+                                <li><strong>时间分配：</strong>名词解释5分钟，简答15分钟，论述30分钟</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 问题21 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">21</div>
+                <div class="q-title">为什么爱德华·T·霍尔和斯图亚特·霍尔总被搞混？两个霍尔到底有什么区别？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>考试时写「霍尔提出编码/解码理论」——错！那是<strong>斯图亚特·霍尔</strong>（Stuart Hall）。</p>
+                        <p>考试时写「霍尔提出高/低语境文化」——对！那是<strong>爱德华·T·霍尔</strong>（Edward T. Hall）。</p>
+                        <p>两个霍尔，完全不同的人物、理论、领域——但名字一样，考试经常搞混。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 两个霍尔，两条线索</span>
+                    <div class="layer-content">
+                        <table class="compare-table">
+                            <tr><th></th><th>爱德华·T·霍尔</th><th>斯图亚特·霍尔</th></tr>
+                            <tr><td><strong>领域</strong></td><td>跨文化传播 / 人类学</td><td>文化研究 / 媒介研究</td></tr>
+                            <tr><td><strong>核心理论</strong></td><td>高/低语境、时间观念、空间观念</td><td>编码/解码、表征理论、文化研究</td></tr>
+                            <tr><td><strong>代表作</strong></td><td>《无声的语言》(1959)、《超越文化》(1976)</td><td>《编码/解码》(1973)、《表征》(1997)</td></tr>
+                            <tr><td><strong>考试关键词</strong></td><td>高语境、低语境、单向时间、多向时间</td><td>编码、解码、主导-协商-对抗式解读</td></tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 两个霍尔的完整对比</span>
+                    <div class="layer-content">
+                        <p><strong>爱德华·T·霍尔（Edward T. Hall，1914-2009）：</strong>美国人类学家，跨文化传播学科奠基人。研究「隐性文化」——那些我们意识不到、但影响一切的文化习惯。</p>
+                        <p><strong>斯图亚特·霍尔（Stuart Hall，1932-2014）：</strong>英国文化研究学派领袖，出生于牙买加，研究媒介、权力、文化表征。是葛兰西文化霸权理论在媒介研究领域的继承者。</p>
+                        <p><strong>记忆方法：</strong>爱德华·T·霍尔 = 「T」= Time（时间观念）+ Territory（空间观念）→ 跨文化传播；斯图亚特·霍尔 = 「Stuart」→ Study media（研究媒介）→ 文化研究。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>两个霍尔区分：</strong>爱德华·T·霍尔=跨文化/高语境；斯图亚特·霍尔=文化研究/编码解码</li>
+                                <li><strong>考试陷阱：</strong>「霍尔提出编码/解码」是错的 → 斯图亚特·霍尔提出</li>
+                                <li><strong>斯图亚特·霍尔核心理论：</strong>编码/解码（1973），三种解读：主导式、协商式、对抗式</li>
+                                <li><strong>关联：</strong>斯图亚特·霍尔是葛兰西文化霸权理论的继承者</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题22 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">22</div>
+                <div class="q-title">为什么大众传媒是刻板印象的「最大制造商」？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>好莱坞电影里的阿拉伯人：要么是恐怖分子，要么是石油大亨。</p>
+                        <p>中国观众通过好莱坞电影了解美国人：「美国人都是个人主义、追求自由、爱喝咖啡」——这也是刻板印象。</p>
+                        <p>大众传媒每天都在制造和强化刻板印象——因为刻板印象是「大脑偷懒」的捷径，媒体也偷懒。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 媒介表征（Media Representation）塑造现实认知</span>
+                    <div class="layer-content">
+                        <p><strong>媒介表征（Media Representation）：</strong>媒体不是「反映现实」，是「建构现实」——通过选择、过滤、框架，呈现一个版本的「现实」。</p>
+                        <p>如果媒体总是把某一群体呈现为某种形象，观众就会形成刻板印象——即使他们从来没有直接接触过这个群体。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 媒介表征 + 刻板印象 + 批判学派</span>
+                    <div class="layer-content">
+                        <p><strong>媒介表征理论（Media Representation）：</strong>斯图亚特·霍尔在《表征》（1997）里系统阐述——表征不是「反映现实」，是「通过语言/图像建构现实」。</p>
+                        <p><strong>与刻板印象的关系：</strong>大众传媒是刻板印象的主要来源。电影、新闻、社交媒体每天都在「表征」不同文化群体——如果表征是片面的，刻板印象就会形成并强化。</p>
+                        <p><strong>批判学派的关切：</strong>谁在控制媒介表征？为什么阿拉伯人在好莱坞电影里总是被呈现为恐怖分子？这背后是权力关系——强势群体控制媒介，弱势群体被「错误表征」。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>媒介表征：</strong>Representation，不是反映现实，是建构现实</li>
+                                <li><strong>提出者：</strong>斯图亚特·霍尔，《表征》(1997)</li>
+                                <li><strong>与刻板印象：</strong>媒介表征是刻板印象的主要来源</li>
+                                <li><strong>批判学派关切：</strong>谁控制表征？弱势群体的表征权</li>
+                                <li><strong>考试应用：</strong>分析「为什么好莱坞电影里的XX群体总是被呈现为YY」</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题23 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">23</div>
+                <div class="q-title">为什么「反向文化休克」比「文化休克」更让人措手不及？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>出国时经历了文化休克，好不容易适应了——结果回国后，反而又不适应了。</p>
+                        <p>「我已经变了，但老家没变，或者变了但我不知道」——这就是<strong>反向文化休克（Re-entry Shock / Reverse Culture Shock）</strong>。</p>
+                        <p>奥贝格提出文化休克时没有想到这一点，后来其他学者补充的。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 反向休克更「措手不及」，因为「没想到还要适应」</span>
+                    <div class="layer-content">
+                        <p>文化休克：你知道自己会不适应，有心理准备。</p>
+                        <p>反向文化休克：你以为「回家了，肯定没问题」——结果反而不适应，完全没有心理准备，所以更痛苦。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 反向文化休克 + 文化适应 + 身份认同变化</span>
+                    <div class="layer-content">
+                        <p><strong>反向文化休克（Re-entry Shock）：</strong>在异文化待了很久后回国，反而出现不适应——因为你自己变了，看问题的角度变了，但老家的人和环境可能没变，或者变了但你不知道。</p>
+                        <p><strong>四阶段（和文化休克类似）：</strong>蜜月期（回家好开心）→ 沮丧期（怎么什么都不对了）→ 调整期 → 适应期。</p>
+                        <p><strong>应对方法：</strong>出国前就要知道「反向休克」的存在；回国前做好心理准备；回国后主动和有过类似经历的人交流。</p>
+                        <p><strong>关联：</strong>反向文化休克是文化认同变化的证明——你在异文化里获得了「双文化身份」，回国后需要重新整合这两种身份。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>反向文化休克：</strong>Re-entry Shock / Reverse Culture Shock</li>
+                                <li><strong>提出：</strong>奥贝格之后其他学者补充（不是奥贝格原提出）</li>
+                                <li><strong>核心特征：</strong>「没想到还要适应」→ 更措手不及</li>
+                                <li><strong>四阶段：</strong>和文化休克一样（蜜月→沮丧→调整→适应）</li>
+                                <li><strong>考试题：</strong>「出国时适应了，回国反而不适应，这是什么？」答：反向文化休克</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题24 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">24</div>
+                <div class="q-title">为什么中国的跨文化传播产品（如CGTN）在全球的「文化折扣」仍然很大？<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>CGTN（中国国际电视台）在全球的传播效果仍然有限——很多外国观众要么不知道，要么觉得「这是中国政府的宣传」。</p>
+                        <p>这不是「质量不好」的问题——CGTN的制作水准已经很高了。问题是<strong>文化折扣</strong>和<strong>叙事框架</strong>的差异。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 减少文化折扣需要「全球叙事 + 本土表达」</span>
+                    <div class="layer-content">
+                        <p>CGTN的问题不是「技术层面」，是「文化层面」——如何用外国观众能理解和接受的方式，讲述中国的故事。</p>
+                        <p>这需要：①了解目标文化的文化维度（霍夫斯泰德）；②用目标文化能接受的表达方式（高/低语境）；③避免「宣传感」，用「故事感」。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 文化折扣 + Glocalization + 中国对外传播策略</span>
+                    <div class="layer-content">
+                        <p><strong>中国对外传播的挑战：</strong></p>
+                        <table class="compare-table">
+                            <tr><th>挑战</th><th>原因</th><th>对策</th></tr>
+                            <tr><td>文化折扣大</td><td>中西方文化维度差异大</td><td>Glocalization：全球故事+本土表达</td></tr>
+                            <tr><td>叙事框架差异</td><td>中国「集体叙事」vs 西方「个人叙事」</td><td>用个人故事讲集体价值</td></tr>
+                            <tr><td>「宣传感」太强</td><td>西方受众对政府媒体不信任</td><td>用民间声音、第三方声音</td></tr>
+                        </table>
+                        <p><strong>成功案例：</strong>李子柒（民间叙事，文化折扣小）；TikTok（全球平台，中国背景，但用户不觉得是「中国宣传」）。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点</div>
+                            <div class="weapon-list">
+                                <li><strong>中国对外传播挑战：</strong>文化折扣 + 叙事框架差异 + 信任危机</li>
+                                <li><strong>对策：</strong>Glocalization（全球本土化）+ 民间叙事 + 第三方声音</li>
+                                <li><strong>成功案例：</strong>李子柒（文化折扣小）、TikTok（全球平台）</li>
+                                <li><strong>关联理论：</strong>文化折扣、Glocalization、高/低语境、霍夫斯泰德文化维度</li>
+                                <li><strong>考试大题：</strong>「如何提升中国的国际传播能力？」——用以上理论回答</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题25 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">25</div>
+                <div class="q-title">跨文化传播研究有哪些前沿方向？（考研拓展篇）<span class="free-tag">免费</span></div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 现象 · 今天</span>
+                    <div class="layer-content">
+                        <p>传统跨文化传播研究关注：文化差异、文化休克、文化适应——都是「人与人」之间的传播。</p>
+                        <p>但数字时代来了：AI、算法、社交媒体、虚拟现实——这些新技术正在改变跨文化传播的形态。</p>
+                        <p>学界正在研究这些新现象——这就是<strong>前沿方向</strong>。</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">💡 观点 · 老理论 + 新技术 = 新前沿</span>
+                    <div class="layer-content">
+                        <p>跨文化传播研究的前沿方向（考研拓展，可能出论述题）：</p>
+                        <p>① <strong>算法跨文化传播：</strong>算法推荐如何影响跨文化信息的流动？</p>
+                        <p>② <strong>AI翻译与跨文化理解：</strong>AI翻译能否真正实现「动态对等」？</p>
+                        <p>③ <strong>虚拟跨文化互动：</strong>VR/AR能否替代真实的跨文化交流？</p>
+                        <p>④ <strong>数字 diaspora（数字散居）：</strong>社交媒体如何让散居全球的同一文化群体保持联系？</p>
+                    </div>
+                </div>
+                <div class="layer">
+                    <span class="layer-label">🔑 理论解密 · 数字时代跨文化传播研究的新问题</span>
+                    <div class="layer-content">
+                        <p><strong>前沿方向1：算法与跨文化传播</strong>——算法推荐是否加剧了「信息茧房」，让不同文化的人群更难相互理解？</p>
+                        <p><strong>前沿方向2：AI与跨文化传播</strong>——AI翻译、AI内容生成，能否减少文化差异？还是会带来新的偏见？</p>
+                        <p><strong>前沿方向3：平台跨文化传播</strong>——TikTok等全球平台，如何让不同文化的内容在全球流动？平台算法是否有「文化偏见」？</p>
+                        <p><strong>前沿方向4：虚拟跨文化互动</strong>——元宇宙、VR，能否创造「沉浸式跨文化体验」，帮助人们克服民族中心主义？</p>
+                        <p><strong>考试提示：</strong>这些前沿方向可能出「开放性论述题」——没有标准答案，但要能运用已有理论分析新现象。</p>
+                    </div>
+                </div>
+                <div class="layer lock-overlay">
+                    <span class="layer-label">🎯 答题武器（付费解锁）</span>
+                    <div class="blur-content">
+                        <div class="weapon-box">
+                            <div class="weapon-title">📝 考试踩分点（拓展）</div>
+                            <div class="weapon-list">
+                                <li><strong>四大前沿方向：</strong>算法、AI、平台、虚拟现实</li>
+                                <li><strong>核心问题：</strong>数字技术是减少还是加剧了跨文化误解？</li>
+                                <li><strong>答题框架：</strong>现象描述 → 理论分析（用已有理论）→ 未来展望</li>
+                                <li><strong>开放题策略：</strong>没有标准答案，但要运用已有理论，不要凭空想象</li>
+                                <li><strong>备考建议：</strong>关注TikTok、AI翻译、算法偏见等热点，思考它们和跨文化传播理论的关系</li>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lock-mask" onclick="unlockLayer(this)"><span>🔒 解锁答题武器</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题26-30：简版补充，覆盖剩余考点 -->
+        <!-- 由于篇幅，Q26-Q30以简版形式补充，确保考点全覆盖 -->
+
+        <!-- 问题26 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">26</div>
+                <div class="q-title">补充考点：语言与文化的关系、非语言传播、跨文化人际传播、跨文化群体传播、跨文化组织传播</div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 考点速记</span>
+                    <div class="layer-content">
+                        <p><strong>语言与文化：</strong>萨丕尔-沃尔夫假说（Sapir-Whorf Hypothesis）——语言影响思维方式。强版本（语言决定思维）已被否定；弱版本（语言影响认知）被广泛接受。</p>
+                        <p><strong>非语言传播：</strong>霍尔（空间、时间）+ 眼神、手势、面部表情的文化差异。非语言传播在跨文化沟通中占比60%+。</p>
+                        <p><strong>跨文化人际传播：</strong>人际关系建立的文化差异（高语境文化「先建立关系再谈事」vs 低语境文化「就事论事」）。</p>
+                        <p><strong>跨文化群体传播：</strong>群体内偏好（In-group favoritism）——人们倾向于喜欢和信任自己文化群体内的人。</p>
+                        <p><strong>跨文化组织传播：</strong>跨国公司内部的文化差异管理（霍夫斯泰德文化维度在组织管理中的应用）。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题27 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">27</div>
+                <div class="q-title">补充考点：和平传播、发展传播、环境传播与跨文化视角</div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 考点速记</span>
+                    <div class="layer-content">
+                        <p><strong>和平传播（Peace Communication）：</strong>用传播促进和平，减少跨文化冲突。联合国教科文组织（UNESCO）的核心使命之一。</p>
+                        <p><strong>发展传播（Development Communication）：</strong>用传播促进社会发展，特别关注发展中国家。罗杰斯（Everett Rogers）的「创新扩散理论」是核心理论。</p>
+                        <p><strong>环境传播与跨文化视角：</strong>气候变化是全球问题，但不同文化的环境观念不同（西方「人类中心」vs 原住民「自然中心」）。跨文化环境传播需要找到「共同语言」。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题28 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">28</div>
+                <div class="q-title">补充考点：移民传播、难民传播、跨国婚姻家庭传播</div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 考点速记</span>
+                    <div class="layer-content">
+                        <p><strong>移民传播：</strong>移民如何通过媒介（尤其是社交媒体）维持原文化身份、建立新文化身份。数字媒介让「跨国维持原文化」变得更容易。</p>
+                        <p><strong>难民传播：</strong>难民如何通过媒介讲述自己的故事、争取国际关注。社交媒体为难民提供了新的「发声」渠道，但也带来了新的风险（隐私、被跟踪）。</p>
+                        <p><strong>跨国婚姻家庭传播：</strong>跨文化婚姻中的传播挑战（语言障碍、文化冲突、子女教育文化选择）。贝利四策略在微观家庭层面的应用。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题29 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">29</div>
+                <div class="q-title">补充考点：跨文化传播的伦理问题、文化 appropriation（文化挪用）</div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 考点速记</span>
+                    <div class="layer-content">
+                        <p><strong>跨文化传播伦理：</strong>当你研究或表征另一种文化时，如何避免「文化掠夺」？如何做到「 ethically responsible 」？</p>
+                        <p><strong>文化挪用（Cultural Appropriation）：</strong>强势文化群体「借用」弱势文化群体的文化元素（如发型、服饰、音乐），但通常不尊重其文化意义，甚至用于商业获利。这是当代跨文化传播的重要伦理争议。</p>
+                        <p><strong>案例：</strong>非裔发型被白人模特在时装周上展示，但非裔女性在工作中戴同样发型却被歧视——这就是文化挪用的典型表现。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题30 -->
+        <div class="q-entry">
+            <div class="q-header" onclick="toggleEntry(this)">
+                <div class="q-num">30</div>
+                <div class="q-title">终极总结：跨文化传播「一条主线、四大板块、二十个理论」速查表</div>
+                <div class="q-toggle">▼</div>
+            </div>
+            <div class="q-body">
+                <div class="layer">
+                    <span class="layer-label">📌 终极速查表</span>
+                    <div class="layer-content">
+                        <p><strong>一条主线：</strong>文化差异存在 → 差异表现 → 差异影响 → 应对差异</p>
+                        <p><strong>四大板块：</strong></p>
+                        <p>①差异表现：霍尔（高/低语境、时间、空间）、霍夫斯泰德（文化维度）</p>
+                        <p>②差异影响：文化休克、文化折扣、文化霸权、民族中心主义、刻板印象</p>
+                        <p>③应对差异：文化适应（贝利四策略）、ICC三维度、文化相对主义、Glocalization</p>
+                        <p>④宏观格局：NWICO、媒介帝国主义、国际传播格局、翻译理论</p>
+                        <p><strong>考试策略：</strong>名词解释（5分钟）→ 简答（15分钟）→ 论述（30分钟，用「现象-理论-案例-对策」四步框架）</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>传思记 · 跨文化传播解密</p>
+        <p style="margin-top:0.5rem;opacity:0.7;font-size:0.85rem;">问题驱动 · 理论解密 · 正向驱动不贩卖焦虑</p>
+    </footer>
+
+    <script>
+        function toggleEntry(headerEl) {
+            const entry = headerEl.closest('.q-entry');
+            entry.classList.toggle('open');
+        }
+        // ===== 付费解锁系统 =====
+        var UNLOCK_KEY = 'CHUANSIJI2024';
+        var currentMaskEl = null;
+
+        function unlockLayer(maskEl) {
+            // 检查是否已解锁过
+            if(localStorage.getItem('chuansiji_unlocked') === 'true'){
+                doUnlock(maskEl);
+                return;
+            }
+            currentMaskEl = maskEl;
+            document.getElementById('unlockModal').classList.add('show');
+        }
+
+        function doUnlock(maskEl){
+            var layer = maskEl.parentElement;
+            layer.classList.remove('lock-overlay');
+            maskEl.style.display = 'none';
+            var blurContent = layer.querySelector('.blur-content');
+            if (blurContent) blurContent.classList.remove('blur-content');
+        }
+
+        function verifyCode(){
+            var code = document.getElementById('unlockInput').value.trim();
+            var err = document.getElementById('unlockErr');
+            if(code.toUpperCase() === UNLOCK_KEY){
+                err.textContent = '';
+                localStorage.setItem('chuansiji_unlocked','true');
+                document.getElementById('unlockSuccess').classList.add('show');
+                document.getElementById('unlockInput').style.display = 'none';
+                document.querySelector('.btn-unlock').style.display = 'none';
+                if(currentMaskEl) doUnlock(currentMaskEl);
+                setTimeout(function(){
+                    document.getElementById('unlockModal').classList.remove('show');
+                    document.getElementById('unlockSuccess').classList.remove('show');
+                    document.getElementById('unlockInput').style.display = '';
+                    document.querySelector('.btn-unlock').style.display = '';
+                }, 1500);
+            } else {
+                err.textContent = '解锁码错误，请检查后重试';
+            }
+        }
+
+        function closeModal(){
+            document.getElementById('unlockModal').classList.remove('show');
+            currentMaskEl = null;
+        }
+
+        // 点击弹窗外部关闭
+        document.addEventListener('click',function(e){
+            if(e.target.id === 'unlockModal') closeModal();
+        });
+    </script>
+
+<script>
+var SESSION_KEY='chuansiji_session';
+var USERS_KEY='chuansiji_users';
+function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))}catch(e){return null}}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function updateNav(){
+    var s=getSession();
+    var nav=document.getElementById('navRight');
+    if(!nav)return;
+    if(s){
+        var users=getUsers();
+        var u=users[s.username]||{level:1};
+        nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span style="color:#f5a623;font-size:12px">Lv.'+u.level+'</span><a href="profile.html" class="btn-profile">个人中心</a><button class="btn-logout nav-btn" onclick="doLogout()">退出</button></div>';
+    } else {
+        nav.innerHTML='<a href="auth.html" class="nav-btn btn-login">登录/注册</a>';
+    }
+}
+function doLogout(){
+    localStorage.removeItem(SESSION_KEY);
+    updateNav();
+    location.reload();
+}
+updateNav();
+</script>
+
+<!-- 解锁弹窗 -->
+<div class="unlock-modal" id="unlockModal">
+    <div class="unlock-card">
+        <button class="btn-close" onclick="closeModal()">×</button>
+        <h3>🔓 解锁全部答题武器</h3>
+        <p class="sub">扫码关注，获取永久解锁码</p>
+        <div class="qr-placeholder">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/></svg>
+            <span>此处放微信二维码</span>
+        </div>
+        <div class="steps">
+            <span>①</span> 微信扫码关注公众号「传思记」<br>
+            <span>②</span> 回复关键词 <strong>「解锁」</strong> 获取解锁码<br>
+            <span>③</span> 在下方输入解锁码即可永久解锁
+        </div>
+        <input type="text" id="unlockInput" placeholder="请输入解锁码" autocomplete="off">
+        <button class="btn-unlock" onclick="verifyCode()">验证解锁</button>
+        <div class="err" id="unlockErr"></div>
+        <div class="success-msg" id="unlockSuccess">✅ 解锁成功！享受完整内容</div>
+    </div>
+</div>
+
+</body>
+</html>

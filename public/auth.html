@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录/注册 - 传思记·新传记忆站</title>
+<link rel="stylesheet" href="/assets/design-system.css">
+<style>
+body{font-family:var(--font);background:linear-gradient(135deg,var(--c-primary),var(--c-primary-2));min-height:100vh;display:flex;flex-direction:column;margin:0}
+.topnav{background:#fff;width:100%;padding:14px 5%;box-shadow:0 2px 8px rgba(0,0,0,.1);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+.topnav .logo{color:var(--c-primary);font-size:1.4rem;font-weight:bold;text-decoration:none}
+.topnav .links{display:flex;gap:1.5rem;list-style:none}
+.topnav .links a{color:#555;font-size:14px;text-decoration:none}
+.topnav .links a:hover{color:var(--c-primary)}
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:20px}
+.auth-card{background:#fff;border-radius:var(--r-lg);padding:40px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.auth-card h1{text-align:center;color:var(--c-primary);margin-bottom:8px;font-size:26px}
+.auth-card .sub{text-align:center;color:#999;font-size:13px;margin-bottom:28px}
+.tabs{display:flex;margin-bottom:24px;border-radius:10px;overflow:hidden}
+.tabs button{flex:1;padding:12px;border:none;font-size:15px;cursor:pointer;font-weight:600;transition:.2s;background:#f0f4f8;color:#888;font-family:var(--font)}
+.tabs button.active{background:var(--c-primary);color:#fff}
+.box{background:#e8f5e9;border:2px solid var(--c-success);border-radius:12px;padding:20px;text-align:center;margin-top:16px;display:none}
+.box.show{display:block}
+.box h3{color:var(--c-success);margin-bottom:6px;font-size:18px}
+.box p{color:#555;font-size:13px;margin-bottom:12px}
+.hidden{display:none!important}
+.back-link{display:block;text-align:center;margin-top:16px;color:var(--c-primary);font-size:13px;text-decoration:none}
+.back-link:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a href="/index.html" class="logo">传思记</a>
+  <ul class="links">
+    <li><a href="/communication.html">传播学</a></li>
+    <li><a href="/china-news.html">中新史</a></li>
+    <li><a href="/foreign-news.html">外新史</a></li>
+    <li><a href="/cross-culture.html">跨文化</a></li>
+    <li><a href="/essay.html">论述题</a></li>
+  </ul>
+  <a href="/index.html" class="ds-btn ds-btn--primary ds-btn--sm">← 返回首页</a>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>传思记</h1>
+    <p class="sub">场景化新传考研记忆平台</p>
+    <div class="tabs">
+      <button id="tabLogin" class="active" onclick="switchTab('login')">登录</button>
+      <button id="tabRegister" onclick="switchTab('register')">注册</button>
+    </div>
+
+    <div id="formLogin">
+      <div class="ds-field"><label class="ds-label">用户名</label><input class="ds-input" type="text" id="lUser" placeholder="请输入用户名"></div>
+      <div class="ds-field"><label class="ds-label">密码</label><input class="ds-input" type="password" id="lPass" placeholder="请输入密码"></div>
+      <button class="ds-btn ds-btn--primary" style="width:100%" id="btnLogin" onclick="doLogin()">登 录</button>
+    </div>
+
+    <div id="formRegister" class="hidden">
+      <div class="ds-field"><label class="ds-label">用户名</label><input class="ds-input" type="text" id="rUser" placeholder="2-16位字母/数字/中文"></div>
+      <div class="ds-field"><label class="ds-label">密码</label><input class="ds-input" type="password" id="rPass" placeholder="至少6位密码"></div>
+      <div class="ds-field"><label class="ds-label">确认密码</label><input class="ds-input" type="password" id="rPass2" placeholder="再次输入密码"></div>
+      <button class="ds-btn ds-btn--primary" style="width:100%" id="btnReg" onclick="doRegister()">注 册</button>
+    </div>
+
+    <div class="ds-msg" id="msg" style="margin-top:14px"></div>
+    <div class="box" id="box">
+      <h3 id="boxTitle">🎉 成功！</h3>
+      <p id="boxText"></p>
+    </div>
+    <a href="/index.html" class="back-link">← 返回首页</a>
+  </div>
+</div>
+
+<script src="/assets/app.js"></script>
+<script>
+var SESSION_KEY='chuansiji_session';
+function val(id){return document.getElementById(id).value.trim();}
+function showMsg(t,type){var m=document.getElementById('msg');m.textContent=t;m.className='ds-msg '+(type==='error'?'ds-msg--error':'ds-msg--success');}
+function setBusy(b){document.getElementById('btnLogin').disabled=b;document.getElementById('btnReg').disabled=b;}
+function switchTab(tab){
+  document.getElementById('tabLogin').className=tab==='login'?'active':'';
+  document.getElementById('tabRegister').className=tab==='register'?'active':'';
+  document.getElementById('formLogin').className=tab==='login'?'':'hidden';
+  document.getElementById('formRegister').className=tab==='register'?'':'hidden';
+  showMsg('','');
+}
+function saveSession(d){
+  localStorage.setItem(SESSION_KEY,JSON.stringify({username:d.user.username,token:d.token,role:d.user.role,loginTime:new Date().toISOString()}));
+}
+function success(title,text,go){
+  showMsg('','');
+  var box=document.getElementById('box');
+  document.getElementById('boxTitle').textContent='🎉 '+title;
+  document.getElementById('boxText').textContent=text;
+  box.classList.add('show');
+  document.getElementById('formLogin').classList.add('hidden');
+  document.getElementById('formRegister').classList.add('hidden');
+  setTimeout(function(){window.location.href=go||'/index.html';},1200);
+}
+async function doLogin(){
+  var u=val('lUser'),p=val('lPass');
+  if(!u||!p)return showMsg('请填写用户名和密码','error');
+  setBusy(true);showMsg('登录中...','');
+  try{
+    var r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    var d=await r.json();
+    if(!r.ok){showMsg(d.error||'登录失败','error');setBusy(false);return;}
+    saveSession(d);
+    try{await App.pullAndStore(d.token);}catch(e){}
+    var go=d.user.role==='admin'?'/admin.html':'/index.html';
+    success('登录成功！','欢迎回来，'+u,go);
+  }catch(e){showMsg('网络错误，请重试','error');setBusy(false);}
+}
+async function doRegister(){
+  var u=val('rUser'),p=val('rPass'),p2=val('rPass2');
+  if(!u||!p)return showMsg('请填写用户名和密码','error');
+  if(!/^[a-zA-Z0-9_一-龥]{2,16}$/.test(u))return showMsg('用户名需2-16位（字母/数字/中文/下划线）','error');
+  if(p.length<6)return showMsg('密码至少6位','error');
+  if(p!==p2)return showMsg('两次密码不一致','error');
+  setBusy(true);showMsg('注册中...','');
+  try{
+    var r=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    var d=await r.json();
+    if(!r.ok){showMsg(d.error||'注册失败','error');setBusy(false);return;}
+    saveSession(d);
+    try{await App.pullAndStore(d.token);}catch(e){}
+    success('注册成功！','已自动登录为 '+u+'，开始学习吧');
+  }catch(e){showMsg('网络错误，请重试','error');setBusy(false);}
+}
+if(App.token()){window.location.href='/index.html';}
+</script>
+</body>
+</html>

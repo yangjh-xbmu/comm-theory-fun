@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/app.js"></script>
+<title>刷题中心 - 传思记·新传记忆站</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f0f4f8;color:#333;min-height:100vh}
+/* 导航栏 */
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-btn{padding:6px 16px;border-radius:8px;font-size:14px;cursor:pointer;border:none;font-weight:600;transition:.2s;text-decoration:none}
+.btn-login{background:#4fc3f7;color:#0f3460}
+.btn-login:hover{background:#81d4fa}
+.nav-user{color:#0f3460;font-size:14px;display:flex;align-items:center;gap:8px}
+.btn-logout{background:transparent;color:#888;border:1px solid #ddd;font-size:12px;padding:4px 10px}
+.btn-logout:hover{color:#e94560;border-color:#e94560}
+.btn-profile{color:#4fc3f7;font-size:12px}
+.btn-profile:hover{text-decoration:underline}
+
+a{text-decoration:none;color:inherit}
+.header{background:linear-gradient(135deg,#0f3460,#16213e);color:#fff;padding:20px 0;text-align:center;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#e94560,#f5a623,#0f3460)}
+.header h1{font-size:28px;margin-bottom:4px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+.header p{font-size:14px;opacity:.85}
+.container{max-width:800px;margin:20px auto;padding:0 16px}
+/* 统计栏 */
+.stats-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.stat-card{flex:1;min-width:120px;background:#fff;border-radius:12px;padding:14px 10px;text-align:center;box-shadow:0 2px 8px rgba(15,52,96,.08);border-left:4px solid #0f3460}
+.stat-card:nth-child(2){border-color:#27ae60}
+.stat-card:nth-child(3){border-color:#e94560}
+.stat-card:nth-child(4){border-color:#f5a623}
+.stat-num{font-size:28px;font-weight:700;color:#0f3460;line-height:1.2}
+.stat-card:nth-child(2) .stat-num{color:#27ae60}
+.stat-card:nth-child(3) .stat-num{color:#e94560}
+.stat-card:nth-child(4) .stat-num{color:#f5a623}
+.stat-label{font-size:12px;color:#888;margin-top:2px}
+/* 进度条 */
+.progress-wrap{background:#e0e6ed;border-radius:10px;height:10px;margin-bottom:16px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#0f3460,#1a5276);border-radius:10px;transition:width .4s ease;width:0}
+/* 控制栏 */
+.ctrl-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center}
+.ctrl-bar select,.ctrl-bar button{padding:8px 14px;border-radius:8px;border:1px solid #d0d7de;font-size:14px;cursor:pointer;transition:all .2s}
+.ctrl-bar select{background:#fff;min-width:130px}
+.ctrl-bar button{background:#0f3460;color:#fff;border:none;font-weight:600}
+.ctrl-bar button:hover{background:#1a5276;transform:translateY(-1px)}
+.ctrl-bar button.active{background:#e94560}
+.ctrl-bar button.reset-btn{background:#e74c3c;margin-left:auto}
+.ctrl-bar button.reset-btn:hover{background:#c0392b}
+/* 题目卡片 */
+.q-card{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(15,52,96,.07)}
+.q-meta{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.q-tag{font-size:12px;padding:3px 10px;border-radius:20px;background:rgba(15,52,96,.1);color:#0f3460;font-weight:600}
+.q-text{font-size:16px;line-height:1.7;margin-bottom:18px;font-weight:500;color:#1a1a2e}
+.q-options{display:flex;flex-direction:column;gap:10px}
+.q-opt{padding:12px 16px;border-radius:10px;border:2px solid #e8ecf1;cursor:pointer;transition:all .2s;font-size:15px;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.q-opt:hover{border-color:#0f3460;background:rgba(15,52,96,.04)}
+.q-opt .opt-label{font-weight:700;color:#0f3460;min-width:22px}
+.q-opt.correct{border-color:#27ae60;background:#eafaf1}
+.q-opt.correct .opt-label{color:#27ae60}
+.q-opt.wrong{border-color:#e94560;background:#fdf0f0}
+.q-opt.wrong .opt-label{color:#e94560}
+.q-opt.disabled{pointer-events:none;opacity:.7}
+.q-opt.disabled.correct{opacity:1}
+.q-opt.disabled.wrong{opacity:1}
+/* 解析 */
+.q-exp{margin-top:16px;padding:14px 16px;background:#f8f9fb;border-radius:10px;border-left:4px solid #0f3460;font-size:14px;line-height:1.7;color:#555;display:none}
+.q-exp.show{display:block;animation:fadeIn .3s}
+.q-exp strong{color:#0f3460}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+/* 下一题按钮 */
+.next-wrap{text-align:center;margin-top:10px}
+.btn-next{padding:12px 40px;border:none;border-radius:10px;background:linear-gradient(135deg,#0f3460,#1a5276);color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;display:none}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(15,52,96,.3)}
+.btn-next.show{display:inline-block}
+/* 错题本 */
+.wrong-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:1000;justify-content:center;align-items:flex-start;padding:40px 16px;overflow-y:auto}
+.wrong-modal.show{display:flex}
+.wrong-content{background:#fff;border-radius:14px;max-width:700px;width:100%;padding:24px;max-height:80vh;overflow-y:auto;position:relative}
+.wrong-content h2{font-size:20px;color:#0f3460;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #e8ecf1}
+.wrong-close{position:absolute;top:16px;right:18px;font-size:24px;cursor:pointer;color:#999;background:none;border:none;font-weight:700}
+.wrong-close:hover{color:#e94560}
+.wrong-item{padding:14px;background:#f8f9fb;border-radius:10px;margin-bottom:12px}
+.wrong-item .wi-q{font-weight:600;margin-bottom:8px;font-size:14px;line-height:1.6}
+.wrong-item .wi-a{font-size:13px;color:#27ae60;margin-bottom:4px}
+.wrong-item .wi-exp{font-size:13px;color:#666;line-height:1.6}
+.empty-tip{text-align:center;color:#aaa;padding:30px 0;font-size:15px}
+/* 完成页 */
+.finish-card{background:#fff;border-radius:14px;padding:40px;text-align:center;box-shadow:0 2px 12px rgba(15,52,96,.07);display:none}
+.finish-card.show{display:block}
+.finish-card h2{color:#0f3460;margin-bottom:12px;font-size:24px}
+.finish-card .fc-score{font-size:48px;font-weight:700;color:#0f3460;margin:16px 0}
+.finish-card .fc-desc{color:#666;font-size:15px;margin-bottom:20px}
+.finish-card button{padding:10px 30px;border:none;border-radius:10px;background:#0f3460;color:#fff;font-size:15px;cursor:pointer;font-weight:600;margin:0 6px;transition:all .2s}
+.finish-card button:hover{background:#1a5276}
+@media(max-width:600px){
+  .header h1{font-size:22px}
+  .stat-card{min-width:80px;padding:10px 6px}
+  .stat-num{font-size:22px}
+  .q-card{padding:16px}
+  .ctrl-bar{gap:6px}
+  .ctrl-bar select,.ctrl-bar button{padding:6px 10px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<nav style="background:#fff;padding:10px 5%;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:99">
+    <div style="max-width:800px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div style="font-weight:bold;color:#0f3460;font-size:16px"><a href="index.html">传思记</a></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+            <a href="index.html" style="color:#555;font-size:13px">首页</a>
+            <a href="communication.html" style="color:#555;font-size:13px">传播学</a>
+            <a href="cross-culture.html" style="color:#555;font-size:13px">跨文化</a>
+            <span class="nav-right" id="navRight"><a href="auth.html" class="nav-btn btn-login">登录/注册</a></span>
+        </div>
+    </div>
+</nav>
+<div class="header">
+  <h1>刷题中心</h1>
+  <p>新传考研 · 知识记忆 + 场景判理论 · 闭环刷题</p>
+  <div style="margin-top:8px">
+    <a href="index.html" style="color:#4fc3f7;font-size:13px">← 返回首页</a>
+    <span style="margin:0 10px;color:#6a8aad">|</span>
+    <span id="userStatus" style="color:#fff;font-size:13px"><a href="auth.html" style="color:#4fc3f7">登录后记录刷题数据</a></span>
+  </div>
+</div>
+<div class="container">
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="sDone">0</div><div class="stat-label">已做题数</div></div>
+    <div class="stat-card"><div class="stat-num" id="sRight">0</div><div class="stat-label">答对数</div></div>
+    <div class="stat-card"><div class="stat-num" id="sWrong">0</div><div class="stat-label">错题数</div></div>
+    <div class="stat-card"><div class="stat-num" id="sRate">0%</div><div class="stat-label">正确率</div></div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
+  <div class="ctrl-bar">
+    <select id="chapterFilter">
+      <option value="all">全部章节</option>
+      <option value="传播学概论">传播学概论</option>
+      <option value="中国新闻传播史">中国新闻传播史</option>
+      <option value="外国新闻传播史">外国新闻传播史</option>
+      <option value="跨文化传播">跨文化传播</option>
+      <option value="跨文化传播·场景应用">跨文化传播·场景应用</option>
+    </select>
+    <button id="btnStudy" class="active" onclick="setMode('study')">学习模式</button>
+    <button id="btnExam" onclick="setMode('exam')">考试模式</button>
+    <button class="reset-btn" onclick="resetAll()">重置记录</button>
+    <button onclick="showWrongBook()">错题本</button>
+  </div>
+  <div class="q-card" id="qCard">
+    <div class="q-meta"><span class="q-tag" id="qTag"></span></div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-options" id="qOpts"></div>
+    <div class="q-exp" id="qExp"></div>
+    <div class="next-wrap"><button class="btn-next" id="btnNext" onclick="nextQ()">下一题</button></div>
+  </div>
+  <div class="finish-card" id="finishCard">
+    <h2 id="finishTitle">考试结束</h2>
+    <div class="fc-score" id="finishScore"></div>
+    <div class="fc-desc" id="finishDesc"></div>
+    <button onclick="setMode('study')">返回学习</button>
+    <button onclick="setMode('exam')">再来一次</button>
+  </div>
+</div>
+<div class="wrong-modal" id="wrongModal">
+  <div class="wrong-content">
+    <button class="wrong-close" onclick="closeWrong()">&times;</button>
+    <h2>错题本</h2>
+    <div id="wrongList"></div>
+  </div>
+</div>
+
+<script>
+var QUESTIONS = [
+  // ===== 传播学概论 Q1-Q15 =====
+  {id:1,chapter:"传播学概论",q:"把关人（Gatekeeping）理论最初由哪位学者在研究家庭食物购买行为时提出，后被引入新闻传播领域？",opt:["拉斯韦尔","库尔特·卢因","施拉姆","李普曼"],ans:1,exp:"把关人理论由库尔特·卢因（Kurt Lewin）于1947年在研究家庭食物购买决策时首次提出，后由大卫·曼宁·怀特引入新闻传播研究，用以描述编辑对新闻的筛选过程。"},
+  {id:2,chapter:"传播学概论",q:"「拟态环境」（Pseudo-environment）概念由哪位学者在其经典著作《公众舆论》中系统阐述？",opt:["李普曼","普利策","邵飘萍","拉斯韦尔"],ans:0,exp:"拟态环境由沃尔特·李普曼（Walter Lippmann）在1922年出版的《公众舆论》中提出，指大众传媒通过对新闻的选择、加工所营造的「虚拟现实」，人们往往根据这一拟态环境来认识真实世界。"},
+  {id:3,chapter:"传播学概论",q:"沉默的螺旋（Spiral of Silence）理论认为人们会因害怕被社会孤立而沉默，该理论的提出者是？",opt:["施拉姆","伊丽莎白·诺埃尔-诺依曼","库尔特·卢因","麦克卢汉"],ans:1,exp:"沉默的螺旋理论由德国学者伊丽莎白·诺埃尔-诺依曼（Elisabeth Noelle-Neumann）于1974年在《传播学刊》上正式提出，描述了舆论形成过程中「一方越来越大声，一方越来越沉默」的螺旋式过程。"},
+  {id:4,chapter:"传播学概论",q:"议程设置（Agenda-setting）理论的核心命题是「媒介不能决定人们怎样想，但能决定人们想什么」，该理论由谁正式提出？",opt:["麦库姆斯","拉斯韦尔","卢因","格伯纳"],ans:0,exp:"议程设置理论由麦库姆斯（McCombs）和肖（Shaw）于1972年在《大众传媒的议程设置功能》一文中正式提出，基于1968年查珀尔希尔研究，证实了媒介议程与公众议程之间的显著相关性。"},
+  {id:5,chapter:"传播学概论",q:"传播学的经典5W模式（Who→Says What→In Which Channel→To Whom→With What Effect）由哪位学者提出？",opt:["拉斯韦尔","施拉姆","罗杰斯","麦克卢汉"],ans:0,exp:"5W模式由哈罗德·拉斯韦尔（Harold Lasswell）于1948年在《社会传播的结构与功能》中提出，首次将传播过程分解为五个要素，并据此将传播学研究划分为控制分析、内容分析、媒介分析、受众分析和效果分析五大领域。"},
+  {id:6,chapter:"传播学概论",q:"「媒介即讯息」（The medium is the message）这一颠覆性命题出自哪位学者的著作？",opt:["麦克卢汉","施拉姆","李普曼","卢因"],ans:0,exp:"「媒介即讯息」由马歇尔·麦克卢汉（Marshall McLuhan）在1964年出版的《理解媒介：论人的延伸》中提出，强调媒介本身的形式对社会的影响远大于其传递的内容。"},
+  {id:7,chapter:"传播学概论",q:"培养理论（Cultivation Theory）认为电视暴力内容会「涵化」观众的认知偏差，该理论的提出者是？",opt:["格伯纳","诺依曼","麦克卢汉","霍尔"],ans:0,exp:"培养理论由乔治·格伯纳（George Gerbner）于20世纪60年代提出，通过「文化指标」研究项目发现，长期收看电视的人更倾向于认为现实世界充满暴力危险，即「险恶世界综合征」。"},
+  {id:8,chapter:"传播学概论",q:"知沟（Knowledge Gap）理论认为社会经济地位越高者获取信息的速度越快，该理论由谁在1970年首次提出？",opt:["蒂奇纳","麦克卢汉","施拉姆","李普曼"],ans:0,exp:"知沟理论由蒂奇纳（Tichenor）、多诺霍（Donohue）和奥里恩（Orien）于1970年在《大众传播流动和知识差别的增长》中提出，指出随着大众传媒信息量的增加，不同社会经济地位群体间的知识差距会扩大而非缩小。"},
+  {id:9,chapter:"传播学概论",q:"威尔伯·施拉姆被誉为「传播学之父」，他创办了世界上第一个传播学研究所，该研究所位于哪所大学？",opt:["斯坦福大学","伊利诺伊大学","哥伦比亚大学","芝加哥大学"],ans:1,exp:"1947年，施拉姆在伊利诺伊大学创立了世界上第一个传播学研究所——伊利诺伊大学传播学研究所，并创办了第一个传播学博士项目，确立了传播学作为独立学科的地位。"},
+  {id:10,chapter:"传播学概论",q:"使用与满足理论（Uses and Gratifications）打破了「受众被动论」的传统假设，其核心观点是？",opt:["受众是完全消极被动的接收者","受众会主动选择能满足自身需求的媒介内容","媒介对所有受众产生一致的效果","传播者完全决定受众的媒介需求"],ans:1,exp:"使用与满足理论以卡茨（Katz）、布鲁姆勒（Blumler）等为代表，强调受众具有主动性，会根据自身需求（如信息需求、娱乐需求、社交需求等）主动选择和使用媒介，而非被动接受信息。"},
+  {id:11,chapter:"传播学概论",q:"新闻框架（News Framing）理论关注媒体如何通过选择和强调来建构现实，该理论的核心研究者是？",opt:["吉特林","拉斯韦尔","卢因","霍夫兰"],ans:0,exp:"托德·吉特林（Todd Gitlin）在其1980年的著作《全世界都在看》中将框架理论系统应用于新闻传播研究，指出新闻框架是媒体选择、强调和排除事实的规则，对公众理解事件有深远影响。"},
+  {id:12,chapter:"传播学概论",q:"「意见领袖」（Opinion Leader）概念出自拉扎斯菲尔德等人1944年的哪项经典研究中所提出的理论？",opt:["两级传播理论","创新扩散理论","沉默的螺旋理论","把关人理论"],ans:0,exp:"意见领袖概念源自拉扎斯菲尔德（Lazarsfeld）等人1944年在《人民的选择》中提出的两级传播理论，研究发现信息从大众传媒到受众之间要经过「意见领袖」的中间环节：大众传媒→意见领袖→一般受众。"},
+  {id:13,chapter:"传播学概论",q:"创新扩散（Diffusion of Innovations）理论提出了创新传播的S形曲线，该理论的提出者是？",opt:["罗杰斯","拉斯韦尔","施拉姆","格伯纳"],ans:0,exp:"创新扩散理论由埃弗里特·罗杰斯（Everett Rogers）于1962年在《创新扩散》中系统提出，将创新的传播过程分为认知、说服、决定、实施和确认五个阶段，并将采纳者分为创新者、早期采纳者、早期多数、晚期多数和落后者五类。"},
+  {id:14,chapter:"传播学概论",q:"第三人效果（Third-person Effect）理论描述了一种普遍的心理偏差，其核心观点是？",opt:["大众传媒直接对受众产生显著的行为影响","受众认为大众传媒对他人的影响大于对自己的影响","所有人都同样程度地受到大众传媒的影响","受众完全不受大众传媒的影响"],ans:1,exp:"第三人效果由戴维森（Davison）于1983年提出，指人们倾向于认为大众传媒对他人的影响大于对自己的影响。这一效应在审查制度、广告监管、投票行为等领域有重要解释力。"},
+  {id:15,chapter:"传播学概论",q:"选择性接触（Selective Exposure）理论认为受众倾向于接触与自己立场一致的信息，该理论的提出者是？",opt:["克拉帕","霍夫兰","拉斯韦尔","卢因"],ans:0,exp:"选择性接触理论由克拉帕（Klapper）在其1960年的著作《大众传播的效果》中系统阐述，指出受众在选择信息时会表现出选择性接触、选择性理解和选择性记忆三种倾向，以维护既有的认知结构。"},
+
+  // ===== 中国新闻传播史 Q16-Q27 =====
+  {id:16,chapter:"中国新闻传播史",q:"中国近代第一份中文报刊是1815年在马六甲创办的？",opt:["《察世俗每月统记传》","《新青年》","《时务报》","《申报》"],ans:0,exp:"《察世俗每月统记传》由英国传教士马礼逊（Robert Morrison）和米怜（William Milne）于1815年8月5日在马六甲创办，是中国近代第一份中文近代化报刊，标志着中国近代报刊史的开端。"},
+  {id:17,chapter:"中国新闻传播史",q:"「铁肩担道义，妙手著文章」一语生动概括了哪位民国著名报人的一生？",opt:["邵飘萍","邹韬奋","范长江","黄远生"],ans:0,exp:"邵飘萍是中国近代新闻事业的先驱，以「铁肩担道义，妙手著文章」自勉。他创办《京报》，以笔为枪揭露北洋军阀腐败，1926年遭军阀杀害，被誉为「新闻全才」。"},
+  {id:18,chapter:"中国新闻传播史",q:"《新青年》杂志于1915年在上海创刊，拉开了新文化运动的序幕，其创办者是？",opt:["陈独秀","李大钊","鲁迅","胡适"],ans:0,exp:"《新青年》（初名《青年杂志》）由陈独秀于1915年9月15日在上海创刊，是新文化运动的核心刊物，提倡民主与科学，反对封建专制与旧道德，为中国共产党的成立奠定了思想基础。"},
+  {id:19,chapter:"中国新闻传播史",q:"中华苏维埃共和国中央机关报《红色中华》于1931年12月11日创刊于？",opt:["上海","延安","瑞金","武汉"],ans:2,exp:"《红色中华》创刊于江西瑞金，是中华苏维埃共和国临时中央政府的机关报。该报紧密配合苏区革命斗争和建设，发行量最高达4万份，是中央苏区影响最大的报纸。"},
+  {id:20,chapter:"中国新闻传播史",q:"梁启超主办《时务报》期间，在新闻业务上做出的最大贡献是？",opt:["开创了风靡一时的时务文体（政论文体）","最早使用白话文写作","最早使用电讯报道","最早开设副刊"],ans:0,exp:"梁启超在《时务报》上开创了「时务文体」，又称「新文体」，这种政论文体议论新颖、笔锋犀利、感情充沛、语言通俗，打破了桐城派古文的束缚，对中国近代报刊政论产生了深远影响。"},
+  {id:21,chapter:"中国新闻传播史",q:"1938年在上海「孤岛」时期创刊，被誉为爱国抗日报刊代表的报纸是？",opt:["《大公报》","《文汇报》","《申报》","《新华日报》"],ans:1,exp:"《文汇报》于1938年1月25日在上海英租界创刊，在「孤岛」时期坚持抗日宣传，以「明辨是非、宣扬正义」为宗旨，是抗战时期上海最具影响力的爱国报纸之一。"},
+  {id:22,chapter:"中国新闻传播史",q:"范长江的代表作《中国的西北角》是一部什么类型的新闻作品？",opt:["长篇小说","新闻通讯集","政论集","诗歌散文集"],ans:1,exp:"《中国的西北角》是范长江1935年至1936年作为《大公报》旅行记者赴西北地区采访后撰写的通讯集，真实记录了红军长征经过的西北地区的政治、军事和社会状况，是中国新闻史上的经典通讯作品。"},
+  {id:23,chapter:"中国新闻传播史",q:"中国第一座由中国人自办的广播电台于哪一年开始播音？",opt:["1926年","1922年","1923年","1928年"],ans:0,exp:"1926年10月1日，哈尔滨广播无线电台正式开播，是中国人自办的第一座广播电台，由刘瀚主持创办。此前虽已有外商办的广播电台（如1923年奥斯邦在上海创办），但哈尔滨广播电台是中国人自主经营的开端。"},
+  {id:24,chapter:"中国新闻传播史",q:"《大公报》由英敛之于1902年创办于哪座城市？",opt:["北京","上海","天津","香港"],ans:2,exp:"《大公报》由英敛之（英华）于1902年6月17日在天津法租界创刊，报名取「忘己之为大，无私之谓公」之意。该报后由张季鸾、胡政之、吴鼎昌接办，提出「不党、不卖、不私、不盲」的「四不主义」方针。"},
+  {id:25,chapter:"中国新闻传播史",q:"1942年延安《解放日报》整风改版的指导思想主要来自毛泽东的哪篇文章？",opt:["《反对党八股》","《实践论》","《矛盾论》","《新民主主义论》"],ans:0,exp:"1942年毛泽东发表《反对党八股》《在延安文艺座谈会上的讲话》等文献，并领导《解放日报》进行整风改版。改版核心是克服「党八股」，使报纸成为「集体的组织者和集体的宣传者」，加强党性、群众性和战斗性。"},
+  {id:26,chapter:"中国新闻传播史",q:"民国时期著名女记者彭子冈以其犀利的通讯报道闻名，她被称为？",opt:["「燕京才女」","「战地玫瑰」","「报界女侠」","「新闻之花」"],ans:0,exp:"彭子冈是民国时期著名女记者，毕业于燕京大学，以通讯报道见长。她在《大公报》工作期间撰写的《毛泽东先生到重庆》等通讯广受好评，因其才华横溢被称为「燕京才女」。"},
+  {id:27,chapter:"中国新闻传播史",q:"《大公报》由张季鸾等人在接办后正式提出「四不主义」方针，这一方针正式阐述于哪一年？",opt:["1926年","1930年","1941年","1935年"],ans:0,exp:"1926年9月1日，吴鼎昌、张季鸾、胡政之组成新记公司接办《大公报》，张季鸾在《本社同人之志趣》社评中正式提出了「不党、不卖、不私、不盲」的「四不主义」办报方针，成为中国报业史上最重要的办报理念之一。"},
+
+  // ===== 外国新闻传播史 Q28-Q40 =====
+  {id:28,chapter:"外国新闻传播史",q:"「黄色新闻」（Yellow Journalism）一词源于19世纪末美国报业大战中哪份报纸与「黄孩子」漫画的关联？",opt:["《纽约世界报》","《纽约时报》","《华盛顿邮报》","《芝加哥论坛报》"],ans:0,exp:"「黄色新闻」源于普利策《纽约世界报》和赫斯特《纽约新闻报》之间激烈的报业竞争。两报均刊载漫画家奥特考尔特的「黄孩子」（Yellow Kid）漫画专栏，「黄色新闻」由此得名，指以煽情、夸张为特征的新闻报道方式。"},
+  {id:29,chapter:"外国新闻传播史",q:"1644年约翰·弥尔顿在《论出版自由》中提出的核心思想是？",opt:["真理在思想的自由市场中通过竞争自然取胜","政府审查是维护社会秩序的必要手段","大众传媒应无条件服务于国家利益","新闻自由不适合发展中国家"],ans:0,exp:"弥尔顿在《论出版自由》中提出了「自我修正原则」（Self-righting Principle），认为真理具有内在的力量，只要允许各种意见在思想的自由市场中自由竞争，真理最终会战胜谬误。这一思想成为西方新闻自由理论的基石。"},
+  {id:30,chapter:"外国新闻传播史",q:"弥尔顿《论出版自由》发表的历史背景是？",opt:["法国大革命时期","英国资产阶级革命时期","美国独立战争时期","俄国十月革命时期"],ans:1,exp:"1644年，英国正处于资产阶级革命时期（英国内战期间），弥尔顿向国会发表《论出版自由》的演说，反对当时英国长期实行的出版许可制度（ Licensing Order），主张取消出版事前检查。"},
+  {id:31,chapter:"外国新闻传播史",q:"根据普利策遗嘱设立的普利策奖（Pulitzer Prize）首次颁奖是在哪一年？",opt:["1912年","1917年","1921年","1925年"],ans:1,exp:"普利策奖由约瑟夫·普利策遗嘱捐资设立，哥伦比亚大学负责管理。普利策于1911年去世，首次颁奖于1917年，是美国新闻界最高荣誉，涵盖新闻报道、文学、音乐等多个领域。"},
+  {id:32,chapter:"外国新闻传播史",q:"苏联最有影响力的中央机关报《真理报》（Pravda）的主要创办者和领导者是？",opt:["马克思","恩格斯","列宁","普列汉诺夫"],ans:2,exp:"《真理报》由列宁于1912年5月5日在彼得堡创办，是布尔什维克的合法日报。十月革命后，《真理报》成为苏联共产党中央委员会机关报，是苏联最具权威性和影响力的报纸。"},
+  {id:33,chapter:"外国新闻传播史",q:"便士报（Penny Press）运动标志着大众化报刊时代的到来，其兴起的标志是哪一年哪份报纸的创办？",opt:["1833年《纽约太阳报》","1840年《纽约先驱报》","1850年《纽约论坛报》","1860年《华盛顿邮报》"],ans:0,exp:"1833年9月3日，本杰明·戴伊在纽约创办《纽约太阳报》，售价仅1美分（1便士），开创了便士报时代。该报以普通大众为读者对象，注重本地新闻和社会新闻，标志着美国近代商业报纸的开端。"},
+  {id:34,chapter:"外国新闻传播史",q:"便士报运动带来的最核心变革是？",opt:["低廉票价使报纸走向大众化","政党色彩进一步强化","黄色新闻开始泛滥","客观报道原则正式确立"],ans:0,exp:"便士报运动的核心特征是将报纸价格从6美分降至1美分，使报纸从精英阶层的政治读物变为普通大众的消费商品。它标志着报纸从政党报纸向商业报纸的转型，极大推动了新闻事业的大众化和民主化。"},
+  {id:35,chapter:"外国新闻传播史",q:"NHK（日本放送协会）是哪个国家的公共广播机构？",opt:["英国","美国","德国","日本"],ans:3,exp:"NHK（Nippon Hoso Kyokai）即日本放送协会，是日本的公共广播机构，成立于1926年，是亚洲最早建立的公共广播系统之一。NHK采用公共广播体制，经费主要来自受众缴纳的收视费。"},
+  {id:36,chapter:"外国新闻传播史",q:"BBC（英国广播公司）采用的是哪种广播体制？",opt:["商业私有制","公共广播制","政府喉舌制","国际组织制"],ans:1,exp:"BBC（British Broadcasting Corporation）采用公共广播体制（Public Broadcasting System），以皇家特许状为基础运营，经费主要来自电视执照费，既不受政府直接控制也不以盈利为目的，以独立性、公正性和公共服务为核心理念。"},
+  {id:37,chapter:"外国新闻传播史",q:"《娱乐至死》（Amusing Ourselves to Death）深刻批判了电视媒介对公共话语的消解，其作者是？",opt:["尼尔·波兹曼","麦克卢汉","李普曼","施拉姆"],ans:0,exp:"《娱乐至死》由尼尔·波兹曼（Neil Postman）于1985年出版，继承了麦克卢汉「媒介即讯息」的思路，指出电视媒介将一切公共事务（包括政治、教育、宗教）转化为娱乐形式，使严肃的公共话语消亡。"},
+  {id:38,chapter:"外国新闻传播史",q:"古登堡发明金属活字印刷术对人类传播史产生了革命性影响，这一发明出现在哪个世纪？",opt:["11世纪","13世纪","15世纪","17世纪"],ans:2,exp:"约翰内斯·古登堡（Johannes Gutenberg）约于1440年代发明了金属活字印刷术，1455年印刷了著名的《古登堡圣经》。这一发明处于15世纪中期，被视为人类传播史上的重大革命，极大推动了知识传播和文艺复兴运动。"},
+  {id:39,chapter:"外国新闻传播史",q:"美国宪法《第一修正案》确立新闻自由保障的年份是？",opt:["1776年","1787年","1791年","1801年"],ans:2,exp:"美国宪法第一修正案于1791年正式批准生效，规定「国会不得制定法律……剥夺言论自由或出版自由」。它确立了美国新闻自由的法律基础，是世界上最著名的新闻自由保障条款之一。"},
+  {id:40,chapter:"外国新闻传播史",q:"「公共领域」（Public Sphere）理论由法兰克福学派哪位思想家系统阐述？",opt:["阿多诺","本雅明","哈贝马斯","马尔库塞"],ans:2,exp:"尤尔根·哈贝马斯（Jürgen Habermas）在1962年出版的《公共领域的结构转型》中系统阐述了公共领域理论，分析了18世纪以来资产阶级公共领域的兴起、转型和衰落，对传播学研究产生了深远影响。"},
+
+  // ===== 跨文化传播 Q41-Q50 =====
+  {id:41,chapter:"跨文化传播",q:"爱德华·霍尔（Edward T. Hall）在1959年出版的哪部著作被视为跨文化传播学科奠基之作？",opt:["《无声的语言》","《超越文化》","《隐藏的维度》","《文化的后果》"],ans:0,exp:"爱德华·霍尔1959年出版的《无声的语言》（The Silent Language）被视为跨文化传播作为独立学科的奠基之作。霍尔在书中首次系统提出了「高语境文化」与「低语境文化」的概念，开创了跨文化传播研究的先河。"},
+  {id:42,chapter:"跨文化传播",q:"文化维度理论（Cultural Dimensions Theory）由哪位荷兰心理学家提出，用以比较不同国家的文化差异？",opt:["霍尔","霍夫斯泰德","萨莫瓦尔","梅耶"],ans:1,exp:"吉尔特·霍夫斯泰德（Geert Hofstede）通过对IBM公司全球员工的大规模调查，于1980年在《文化的后果》中提出文化维度理论，最初包括权力距离、个人主义/集体主义、男性化/女性化和不确定性规避四个维度。"},
+  {id:43,chapter:"跨文化传播",q:"霍夫斯泰德最初提出的文化维度数量是几个？",opt:["2个","3个","4个","5个"],ans:2,exp:"霍夫斯泰德最初基于对全球50多个国家IBM员工的数据分析，提出了4个文化维度：权力距离（PDI）、个人主义/集体主义（IDV）、男性化/女性化（MAS）和不确定性规避（UAI）。后来由迈克尔·邦德补充了第五个维度——长期导向/短期导向（LTO）。"},
+  {id:44,chapter:"跨文化传播",q:"在霍夫斯泰德文化维度理论中，中国文化得分相对较低的维度是？",opt:["权力距离","不确定性规避","个人主义","男性化"],ans:1,exp:"中国文化的权力距离得分较高（80分），个人主义得分极低（20分），男性化得分居中偏上（66分），而不确定性规避得分相对较低（30分）。这反映了中国文化对不确定性和模糊性的容忍度较高。"},
+  {id:45,chapter:"跨文化传播",q:"全球化对世界文化多样性的影响，学术界较为主流的观点是？",opt:["文化同质化与多样性张力并存","全球文化完全同质化","文化多样性不断增加不受影响","文化多样性保持不变"],ans:0,exp:"学术界普遍认为，全球化既带来了文化同质化的压力（如西方文化的全球扩散），同时也激发了文化多样性的保护和复兴运动。两种力量处于持续的张力之中，而非简单的同质化或多元化趋势。"},
+  {id:46,chapter:"跨文化传播",q:"跨文化传播研究在伦理立场上应秉持什么基本原则？",opt:["文化普遍主义——所有文化遵循同一标准","文化相对主义——平等尊重不同文化","文化霸权主义——强势文化优先","文化孤立主义——避免一切文化接触"],ans:1,exp:"跨文化传播伦理的核心是文化相对主义立场，即承认每种文化都有其独特的价值和内在逻辑，反对以自身文化标准评判他者文化。这要求传播者在跨文化交流中保持开放、尊重和理解的态度。"},
+  {id:47,chapter:"跨文化传播",q:"社交媒体对当前跨文化传播格局产生的最显著影响是？",opt:["全球文化完全同质化","多元声音与极化并存","传统媒体重新主导","文化隔离进一步加深"],ans:1,exp:"社交媒体降低了信息传播的门槛，使不同文化背景的声音都能表达，促进了文化多样性。但算法推荐机制和「回音室效应」也导致了信息极化，使得多元声音与群体极化并存的格局更加突出。"},
+  {id:48,chapter:"跨文化传播",q:"跨文化传播能力（Intercultural Communication Competence）通常被认为包含哪几个维度？",opt:["仅有知识维度","知识、情感、行为三个维度","纯语言技能维度","仅对异文化的容忍度"],ans:1,exp:"跨文化传播能力是一个多维概念，学术界普遍认为包含三个维度：知识维度（了解不同文化的知识和传播理论）、情感维度（跨文化敏感度和态度）、行为维度（在具体跨文化情境中有效行动的能力），三者缺一不可。"},
+  {id:49,chapter:"跨文化传播",q:"当前国际媒介全球传播格局的基本特征是？",opt:["西方完全主导，他国毫无发言权","西方主导但多元发展，新兴力量崛起","全球文化已完全趋同","各国媒介地位完全平等"],ans:1,exp:"当前国际传播格局中，以美国为首的西方国家仍占据主导地位，但中国、卡塔尔（半岛电视台）、印度等新兴力量快速崛起，传播主体日趋多元。全球传播呈现出「西方主导但多元化发展」的特征，话语权竞争日益激烈。"},
+  {id:50,chapter:"跨文化传播",q:"跨文化危机传播现象的分布特征是？",opt:["所有国家都普遍存在","仅存在于发达国家","仅存在于发展中国家","该现象并不真实存在"],ans:0,exp:"跨文化危机传播现象存在于所有国家。无论是发达国家（如美国的种族冲突传播、欧洲的难民危机报道）还是发展中国家（如非洲的殖民话语遗产、亚洲的价值观冲突），都面临跨文化危机传播的挑战，区别在于具体表现和应对策略不同。"},
+
+  // ===== 跨文化传播·场景应用 Q101-Q130（场景判理论）=====
+  {id:101,chapter:"跨文化传播·场景应用",q:"你在公司群里发了方案，领导回复「再考虑考虑」。你以为真的要再考虑，又改了一版发过去。同事私下说：「『再考虑考虑』就是不行，你没听出来？」这个场景最能体现哪个理论？",opt:["高低语境文化","文化休克","文化适应","空间观念"],ans:0,exp:"「再考虑考虑」在高语境文化中是委婉拒绝——话里有话，靠语境理解。你按低语境思维理解了字面意思，导致误解。不选文化休克（那是指到异文化环境的心理不适），不选文化适应（那是长期融入过程），不选空间观念（那是物理距离差异）。"},
+  {id:102,chapter:"跨文化传播·场景应用",q:"留学生小李刚到英国第一周觉得什么都新鲜，到处拍照发朋友圈。第三个月开始，他每天想家想哭，觉得「这里什么都不对劲」。这个转变最能体现哪个理论？",opt:["民族中心主义","文化休克U型曲线","文化折扣","刻板印象"],ans:1,exp:"小李经历了从「蜜月期」（新鲜兴奋）到「沮丧期」（焦虑想家）的转变，这正是奥贝格提出的文化休克U型曲线。不选民族中心主义（那是觉得自己文化最优），不选文化折扣（那是文化产品跨文化传播时价值降低），不选刻板印象（那是对群体的固定看法）。"},
+  {id:103,chapter:"跨文化传播·场景应用",q:"中国综艺《奔跑吧》在东南亚很火，但卖给欧美平台后收视率极低——外国观众get不到「撕名牌」的笑点和文化梗。这个现象最能体现哪个理论？",opt:["文化休克","高低语境","文化折扣","媒介帝国主义"],ans:2,exp:"文化产品跨越文化边界传播时，因文化背景差异导致受众无法理解其中的幽默、典故和情感共鸣，价值「打折」，这就是文化折扣。不选文化休克（那是个体到异文化环境的心理反应），不选高低语境（那是信息承载方式的差异），不选媒介帝国主义（那是强势文化通过媒介压制弱势文化）。"},
+  {id:104,chapter:"跨文化传播·场景应用",q:"中国老板请美国投资人吃饭，席间聊家常、聊文化、聊茶道。投资人坐立不安，最后忍不住说：「我们什么时候谈合同条款？」这个场景最能体现哪个理论？",opt:["高低语境","文化折扣","空间观念","跨文化谈判差异"],ans:3,exp:"中国谈判风格是「先建关系后办事」（关系导向），美国是「就事论事签合同」（合同导向），这是跨文化谈判的核心差异。不选高低语境（虽然有关联，但这里的核心问题是谈判策略差异），不选文化折扣（那是文化产品传播问题），不选空间观念（那是物理距离）。"},
+  {id:105,chapter:"跨文化传播·场景应用",q:"CNN报道某事件标题写「武力镇压」，RT报道同一事件标题写「恢复秩序」。同一件事，两个完全不同的故事。这个现象最能体现哪个理论？",opt:["文化折扣","框架理论","高低语境","使用与满足"],ans:1,exp:"框架理论指媒体通过选择和强调某些事实来建构现实——同一事件，不同框架呈现完全不同的意义。CNN用「镇压」框架（强调暴力），RT用「恢复秩序」框架（强调正当性）。不选文化折扣（那是文化产品价值降低），不选高低语境（那是信息承载方式），不选使用与满足（那是受众主动选择媒介）。"},
+  {id:106,chapter:"跨文化传播·场景应用",q:"留学生A天天和中国同学混一起，不交当地朋友；留学生B主动参加当地社团，交了当地朋友，但周末还是和中国同学聚餐。A和B的区别最能体现哪个理论？",opt:["刻板印象","文化休克","文化适应策略（分离vs整合）","民族中心主义"],ans:2,exp:"A是「分离」策略（只保留母文化不融入），B是「整合」策略（既融入新文化又保留母文化），这是贝里文化适应模型的核心分类。不选刻板印象（那是对群体的固定看法），不选文化休克（那是初到异文化的心理冲击），不选民族中心主义（那是觉得自己文化最优）。"},
+  {id:107,chapter:"跨文化传播·场景应用",q:"同学说：「我们用筷子吃饭才是文明的，用手抓饭的那些文化太野蛮了，他们应该学我们。」这番话最能体现哪个理论？",opt:["文化折扣","高低语境","文化相对主义","民族中心主义"],ans:3,exp:"用自己的文化标准评判其他文化，认为自己的文化优越——这就是民族中心主义。不选文化相对主义（那正好相反，主张尊重每种文化的内在逻辑），不选文化折扣（那是文化产品传播问题），不选高低语境（那是信息承载方式）。"},
+  {id:108,chapter:"跨文化传播·场景应用",q:"约了德国教授14:00视频会议，你14:05上线，发现教授已经等了5分钟，表情明显不悦。这个场景最能体现哪个理论？",opt:["单向时间vs多向时间","高低语境","空间观念","文化休克"],ans:0,exp:"德国是典型的单向时间文化——时间像一条线，一次做一件事，准时是基本尊重。5分钟迟到在多向时间文化（如拉美）不算什么，在单向时间文化中就是失礼。不选高低语境（那是信息承载方式），不选空间观念（那是物理距离），不选文化休克（那是到异文化的心理冲击）。"},
+  {id:109,chapter:"跨文化传播·场景应用",q:"地铁里人不多，一个陌生人却站得离你特别近，你本能地往后退了一步，觉得不舒服。你的反应最能体现哪个理论？",opt:["高低语境","刻板印象","空间观念（Proxemics）","文化适应"],ans:2,exp:"霍尔的空间观念理论指出，每个人周围有「隐形气泡」，陌生人进入会不适。不同文化对「安全距离」的定义不同——你觉得太近，对方可能觉得正常。不选高低语境（那是信息承载方式），不选刻板印象（那是对群体的固定看法），不选文化适应（那是长期融入过程）。"},
+  {id:110,chapter:"跨文化传播·场景应用",q:"人类学教授说：「我们不能用自己的文化标准去评判其他文化的成年礼习俗。每种文化都有其内在逻辑。」教授的话最能体现哪个理论？",opt:["民族中心主义","文化霸权","文化折扣","文化相对主义"],ans:3,exp:"文化相对主义主张：每种文化都有其独特价值和内在逻辑，不能用自身文化标准评判他者文化。教授的话正是这一原则的体现。不选民族中心主义（那正好相反），不选文化霸权（那是强势文化压制弱势文化），不选文化折扣（那是文化产品传播问题）。"},
+  {id:111,chapter:"跨文化传播·场景应用",q:"好莱坞电影里，阿拉伯人几乎总是恐怖分子或石油大亨，很少是普通的老师、医生、学生。这个现象最能体现哪个理论？",opt:["萨义德《东方学》","文化折扣","使用与满足","议程设置"],ans:0,exp:"萨义德《东方学》指出，西方通过话语建构了一个刻板的「东方」形象——阿拉伯人=恐怖分子，亚洲人=功夫高手。好莱坞的阿拉伯人形象就是东方主义话语的典型产物。不选文化折扣（那是文化产品价值降低），不选使用与满足（那是受众主动选择），不选议程设置（那是媒体决定想什么）。"},
+  {id:112,chapter:"跨文化传播·场景应用",q:"麦当劳进入印度后不卖牛肉汉堡（印度教忌牛），改卖鸡肉汉堡和素食汉堡，大获成功。这个策略最能体现哪个理论？",opt:["文化休克","全球本土化（Glocalization）","媒介帝国主义","文化相对主义"],ans:1,exp:"全球本土化=全球化+本土化，即全球品牌根据本地文化调整产品。麦当劳在印度不卖牛肉就是典型的Glocalization。不选文化休克（那是个体心理反应），不选媒介帝国主义（那是强势文化压制），不选文化相对主义（那是伦理立场）。"},
+  {id:113,chapter:"跨文化传播·场景应用",q:"「It's raining cats and dogs」直译成「天上下猫和狗」，中文读者一脸懵。改译为「倾盆大雨」就懂了。这个翻译策略最能体现哪个理论？",opt:["翻译与动态对等","高低语境","文化折扣","刻板印象"],ans:0,exp:"奈达的「动态对等」理论主张翻译不是字对字换语言，而是效果对效果换文化——让目标读者获得和原文读者相同的感受。「倾盆大雨」传达了和「raining cats and dogs」相同的效果。不选高低语境（那是信息承载方式），不选文化折扣（那是文化产品价值降低），不选刻板印象（那是对群体的固定看法）。"},
+  {id:114,chapter:"跨文化传播·场景应用",q:"外国同学听说你来自中国，第一句话问：「你是不是会功夫？」这个反应最能体现哪个理论？",opt:["文化休克","高低语境","刻板印象","空间观念"],ans:2,exp:"把个体简化为群体的固定标签——「中国人=会功夫」——这就是刻板印象。它忽略了个体差异，把复杂的人压缩成一个符号。不选文化休克（那是个体到异文化的心理冲击），不选高低语境（那是信息承载方式），不选空间观念（那是物理距离）。"},
+  {id:115,chapter:"跨文化传播·场景应用",q:"留学生小王在英国待了4年，回国后反而不适应——觉得国内办事效率低、人际关系复杂，觉得自己「变成了外人」。小王的感受最能体现哪个理论？",opt:["文化折扣","反向文化休克","民族中心主义","议程设置"],ans:1,exp:"回到母文化后反而感到不适应——这就是反向文化休克。长期在异文化环境中，人的文化习惯已经改变，回到母文化反而产生「陌生感」。不选文化折扣（那是文化产品传播问题），不选民族中心主义（那是觉得自己文化最优），不选议程设置（那是媒体决定想什么）。"},
+  {id:116,chapter:"跨文化传播·场景应用",q:"中国公司开会，领导说话时没人插嘴，下属只会点头。美国公司开会，实习生都敢当面质疑CEO的方案。这个差异最能体现哪个理论？",opt:["高低语境","时间观念","空间观念","霍夫斯泰德权力距离维度"],ans:3,exp:"霍夫斯泰德的权力距离维度衡量一个文化中人们对权力不平等的接受程度。中国是高权力距离（接受等级，不质疑上级），美国是低权力距离（平等质疑，敢于挑战权威）。不选高低语境（那是信息承载方式），不选时间观念（那是时间使用方式），不选空间观念（那是物理距离）。"},
+  {id:117,chapter:"跨文化传播·场景应用",q:"非洲某国本土电影产业严重萎缩，电影院线90%被好莱坞大片占据，本土电影人找不到投资。这个现象最能体现哪个理论？",opt:["文化相对主义","媒介帝国主义","文化折扣","使用与满足"],ans:1,exp:"席勒的媒介帝国主义理论指出，西方（尤其是美国）通过媒介输出控制发展中国家的话语权和文化市场，导致本土文化产业萎缩。非洲院线被好莱坞垄断正是典型。不选文化相对主义（那是伦理立场），不选文化折扣（那是文化产品价值降低），不选使用与满足（那是受众主动选择）。"},
+  {id:118,chapter:"跨文化传播·场景应用",q:"你看了三季《老友记》后，觉得美国人的生活方式很酷，开始想去美国留学、看NBA、过感恩节。这个变化最能体现哪个理论？",opt:["文化休克","刻板印象","文化软实力","议程设置"],ans:2,exp:"软实力是通过吸引而非强制让人自愿追随的能力。你看《老友记》后主动认同并向往美国生活方式——这就是文化软实力在起作用。不选文化休克（那是不适应的心理反应），不选刻板印象（那是对群体的固定标签），不选议程设置（那是媒体决定想什么）。"},
+  {id:119,chapter:"跨文化传播·场景应用",q:"1980年代，发展中国家在联合国教科文组织提出：西方四大通讯社垄断了全球新闻流动，要求建立「世界信息与传播新秩序」。这个倡议指的是？",opt:["媒介帝国主义","文化折扣","高低语境","NWICO"],ans:3,exp:"NWICO（世界信息与传播新秩序）是发展中国家在UNESCO提出的倡议，核心诉求是打破西方对国际信息流动的垄断，实现更平衡的全球传播格局。不选媒介帝国主义（那是描述现状的理论，NWICO是改变现状的倡议），不选文化折扣（那是文化产品价值降低），不选高低语境（那是信息承载方式）。"},
+  {id:120,chapter:"跨文化传播·场景应用",q:"同一疫情事件，中国官方发布强调「措施有力、可控」，西方媒体报道强调「信息不透明、需要问责」。这个差异最能体现哪个理论？",opt:["跨文化危机传播差异","高低语境","文化折扣","使用与满足"],ans:0,exp:"同一危机事件，不同文化背景的传播主体用不同框架解读——中国强调「可控」（维护信任），西方强调「透明问责」（监督权力），这是跨文化危机传播的核心差异。不选高低语境（虽然有关联但不是核心），不选文化折扣（那是文化产品传播），不选使用与满足（那是受众选择）。"},
+  {id:121,chapter:"跨文化传播·场景应用",q:"你给外婆发了一条英文微信，外婆看了半天说「看不懂」。信息没传到，传播在哪个环节断了？",opt:["议程设置","伯洛SMCR模式（解码失败）","沉默的螺旋","使用与满足"],ans:1,exp:"伯洛SMCR模式：Source（信源）→Message（讯息）→Channel（渠道）→Receiver（接收者）。外婆是接收者，但她无法「解码」英文讯息——传播在解码环节失败。不选议程设置（那是媒体决定想什么），不选沉默的螺旋（那是因害怕孤立而沉默），不选使用与满足（那是受众主动选择）。"},
+  {id:122,chapter:"跨文化传播·场景应用",q:"俄乌冲突中，CNN和RT对同一事件的报道叙事完全相反，各自受众看到的是两个不同的「真相」。这个现象最能体现哪个理论？",opt:["文化折扣","国际传播格局多极化","高低语境","刻板印象"],ans:1,exp:"当前国际传播格局是「西方主导但多极化发展」——CNN代表西方视角，RT代表俄罗斯视角，双方争夺叙事权。同一事件出现截然不同的报道，正是多极化传播格局的体现。不选文化折扣（那是文化产品价值降低），不选高低语境（那是信息承载方式），不选刻板印象（那是对群体的固定看法）。"},
+  {id:123,chapter:"跨文化传播·场景应用",q:"全世界都在吃麦当劳、喝星巴克、看Netflix，但各国也兴起保护本土文化的运动，如韩国的「韩服日」。这个现象最能体现哪个理论？",opt:["文化休克","空间观念","全球化与文化多样性张力","使用与满足"],ans:2,exp:"全球化带来文化同质化压力（全世界吃一样的），同时激发文化多样性保护运动（各国保护本土文化），两种力量持续张力。不选文化休克（那是个体心理反应），不选空间观念（那是物理距离），不选使用与满足（那是受众选择）。"},
+  {id:124,chapter:"跨文化传播·场景应用",q:"你在Twitter上关注了叙利亚难民账号，第一次直接看到难民自己的视角。但算法只给你推类似内容，你慢慢看不到其他声音了。这个现象最能体现哪个理论？",opt:["文化折扣","高低语境","空间观念","社交媒体与跨文化传播（多元与极化并存）"],ans:3,exp:"社交媒体降低了跨文化表达门槛（难民可以自己发声），但算法推荐导致「信息茧房」（只看到同类声音），多元声音与群体极化并存。不选文化折扣（那是文化产品价值降低），不选高低语境（那是信息承载方式），不选空间观念（那是物理距离）。"},
+  {id:125,chapter:"跨文化传播·场景应用",q:"你背了所有跨文化理论知识点，考试能拿满分。但第一次和外国同学做group work，紧张得不知道说什么。你的问题最能体现哪个理论？",opt:["文化休克","刻板印象","ICC三维度（知识够情感行为不够）","高低语境"],ans:2,exp:"跨文化传播能力（ICC）包含知识、情感、行为三个维度。你知识维度够了（考试满分），但情感维度（跨文化敏感度）和行为维度（实际沟通能力）不够。不选文化休克（那是到异文化的心理冲击），不选刻板印象（那是对群体的固定看法），不选高低语境（那是信息承载方式）。"},
+  {id:126,chapter:"跨文化传播·场景应用",q:"在墨西哥约同事10点开会，对方10:40到还一脸正常。你意识到：「时间」在不同文化里，含义不一样。这个领悟最能体现哪个理论？",opt:["议程设置","霍尔《无声的语言》","沉默的螺旋","使用与满足"],ans:1,exp:"霍尔的《无声的语言》核心观点：人类传播大量依赖「不说话的信息」——沉默、距离、时间观念等「无声信号」。「10点」在不同文化里含义不同，正是这种「无声语言」的差异。不选议程设置（那是媒体决定想什么），不选沉默的螺旋（那是因害怕孤立而沉默），不选使用与满足（那是受众选择）。"},
+  {id:127,chapter:"跨文化传播·场景应用",q:"有学者反驳媒介帝国主义说：「不是好莱坞在统治世界，是全球化本身就带来了文化同质化，不能简单怪罪某个国家。」这个观点最接近哪位学者的立场？",opt:["汤林森对文化帝国主义的反思","萨义德东方学","NWICO","文化相对主义"],ans:0,exp:"汤林森在《文化帝国主义》中质疑：文化同质化未必是某个国家「故意」输出，更可能是全球化现代性本身的后果。他让讨论从「谁在统治」转向「全球化如何改变文化」。不选萨义德东方学（那是西方对东方的话语建构），不选NWICO（那是改变信息流动的倡议），不选文化相对主义（那是伦理立场）。"},
+  {id:128,chapter:"跨文化传播·场景应用",q:"AI翻译系统把「她很能干」翻译成英文时加了「unusually」（She is unusually capable），暗示女性能干是「不正常」的，引发争议。这个事件最能体现哪个理论？",opt:["高低语境","文化折扣","刻板印象","数字时代AI翻译偏见"],ans:3,exp:"AI翻译系统训练数据中含有文化偏见，会在翻译中放大性别/种族刻板印象。这是数字时代跨文化传播的新议题——技术不是中立的，它携带并传播文化偏见。不选高低语境（那是信息承载方式），不选文化折扣（那是文化产品价值降低），不选刻板印象（虽然有关联，但这里的核心是AI技术偏见，不是人的刻板印象）。"},
+  {id:129,chapter:"跨文化传播·场景应用",q:"华裔学生小陈在美国出生长大不会说中文，但同学问「你来自哪里」时，他还是回答「中国」。小陈的回答最能体现哪个理论？",opt:["文化休克","民族中心主义","文化认同的流动性","刻板印象"],ans:2,exp:"文化认同是「我归哪个群」的动态感觉——不是固定的，会随情境变化。小陈不会中文但认同中国身份，说明文化认同不完全取决于语言能力，而是流动的归属感。不选文化休克（那是到异文化的心理冲击），不选民族中心主义（那是觉得自己文化最优），不选刻板印象（那是对群体的固定看法）。"},
+  {id:130,chapter:"跨文化传播·场景应用",q:"你在朋友圈看到一条「外国权威研究证明」的消息，配图很专业，没核实就转发了。三天后发现是假新闻。你的行为最能体现什么问题？",opt:["议程设置","沉默的螺旋","文化折扣","媒介素养不足"],ans:3,exp:"媒介素养包括识别、评估、批判性地使用媒介信息的能力。你被「专业配图」和「权威」标签迷惑，没有核实就转发——这是媒介素养不足的典型表现。不选议程设置（那是媒体决定想什么），不选沉默的螺旋（那是因害怕孤立而沉默），不选文化折扣（那是文化产品价值降低）。"}
+];
+
+// ===== 状态管理 =====
+var LS_KEY = 'exercise_stats';
+var state = {done:0, right:0, wrongIds:[], mode:'study', chapter:'all', idx:0, pool:[], answered:false};
+
+function loadState(){
+  try {
+    var s = JSON.parse(localStorage.getItem(LS_KEY));
+    if(s){state.done=s.done||0; state.right=s.right||0; state.wrongIds=s.wrongIds||[];}
+  } catch(e){}
+}
+function saveState(){
+  localStorage.setItem(LS_KEY, JSON.stringify({done:state.done, right:state.right, wrongIds:state.wrongIds}));
+  // 同步更新用户总数据
+  updateUserStats();
+}
+
+// ===== 用户系统集成 =====
+var USERS_KEY='chuansiji_users';
+var SESSION_KEY='chuansiji_session';
+var RECORDS_KEY='';
+function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))}catch(e){return null}}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function saveUsers(u){localStorage.setItem(USERS_KEY,JSON.stringify(u))}
+function getRecordsKey(){return RECORDS_KEY}
+function updateNav(){
+    var s=getSession();
+    var nav=document.getElementById('navRight');
+    if(!nav)return;
+    if(s){
+        var users=getUsers();
+        var u=users[s.username]||{level:1};
+        nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span style="color:#f5a623;font-size:12px">Lv.'+u.level+'</span><a href="profile.html" class="btn-profile">个人中心</a><button class="btn-logout nav-btn" onclick="doLogout()">退出</button></div>';
+    } else {
+        nav.innerHTML='<a href="auth.html" class="nav-btn btn-login">登录/注册</a>';
+    }
+}
+function doLogout(){
+    localStorage.removeItem(SESSION_KEY);
+    updateNav();
+    location.reload();
+}
+updateNav();
+function updateUserStats(){
+  var s=getSession();if(!s)return;
+  var users=getUsers();if(!users[s.username])return;
+  users[s.username].totalDone=state.done;
+  users[s.username].totalRight=state.right;
+  users[s.username].xp=state.right*5;
+  users[s.username].level=Math.floor(users[s.username].xp/100)+1;
+  saveUsers(users);
+}
+
+// 初始化用户
+(function(){
+  var s=getSession();
+  if(s){
+    RECORDS_KEY='chuansiji_records_'+s.username;
+    // 从用户数据恢复统计
+    var users=getUsers();
+    if(users[s.username]){
+      state.done=users[s.username].totalDone||0;
+      state.right=users[s.username].totalRight||0;
+      // wrongIds 保持从本地exercise_stats读取
+      loadState();
+    }
+  } else {
+    loadState();
+  }
+})();
+
+// ===== 渲染 =====
+function updateStats(){
+  document.getElementById('sDone').textContent = state.done;
+  document.getElementById('sRight').textContent = state.right;
+  document.getElementById('sWrong').textContent = state.wrongIds.length;
+  var r = state.done > 0 ? Math.round(state.right/state.done*100) : 0;
+  document.getElementById('sRate').textContent = r + '%';
+  var total = state.mode === 'exam' ? 20 : getPool().length;
+  var pct = state.mode === 'exam' ? Math.round(state.idx/20*100) : Math.round(state.idx/total*100);
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function getPool(){
+  var pool;
+  if(state.mode === 'exam'){
+    if(!state.pool.length) buildExamPool();
+    return state.pool;
+  }
+  if(state.chapter === 'all'){
+    pool = QUESTIONS.slice();
+  } else {
+    pool = QUESTIONS.filter(function(q){return q.chapter === state.chapter;});
+  }
+  return pool;
+}
+
+function buildExamPool(){
+  var arr = QUESTIONS.slice();
+  // Fisher-Yates shuffle
+  for(var i=arr.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=arr[i];arr[i]=arr[j];arr[j]=t;
+  }
+  state.pool = arr.slice(0,20);
+}
+
+function renderQ(){
+  var pool = getPool();
+  if(state.idx >= pool.length){
+    showFinish(pool);
+    return;
+  }
+  var q = pool[state.idx];
+  document.getElementById('qCard').style.display = 'block';
+  document.getElementById('finishCard').classList.remove('show');
+  document.getElementById('qTag').textContent = q.chapter + ' · 第' + (state.idx+1) + '/' + pool.length + '题';
+  document.getElementById('qText').textContent = q.q;
+  var labels = ['A','B','C','D'];
+  var optsHtml = '';
+  for(var i=0;i<q.opt.length;i++){
+    optsHtml += '<div class="q-opt" data-idx="'+i+'" onclick="answer(this,'+i+')"><span class="opt-label">'+labels[i]+'.</span><span>'+q.opt[i]+'</span></div>';
+  }
+  document.getElementById('qOpts').innerHTML = optsHtml;
+  document.getElementById('qExp').classList.remove('show');
+  document.getElementById('qExp').innerHTML = '';
+  document.getElementById('btnNext').classList.remove('show');
+  state.answered = false;
+  updateStats();
+}
+
+function answer(el, chosen){
+  if(state.answered) return;
+  state.answered = true;
+  var pool = getPool();
+  var q = pool[state.idx];
+  var correct = q.ans;
+  var labels = ['A','B','C','D'];
+  var allOpts = document.querySelectorAll('.q-opt');
+  for(var i=0;i<allOpts.length;i++){
+    allOpts[i].classList.add('disabled');
+    if(i === correct) allOpts[i].classList.add('correct');
+    if(i === chosen && i !== correct) allOpts[i].classList.add('wrong');
+  }
+  if(chosen === correct){
+    state.right++;
+  } else {
+    if(state.wrongIds.indexOf(q.id) === -1) state.wrongIds.push(q.id);
+  }
+  state.done++;
+  saveState();
+
+  // 保存详细刷题记录
+  if(RECORDS_KEY){
+    var records=[];try{records=JSON.parse(localStorage.getItem(RECORDS_KEY))||[]}catch(e){}
+    records.push({id:q.id,chapter:q.chapter,question:q.q,chosen:chosen,correct:chosen===correct,time:new Date().toISOString()});
+    localStorage.setItem(RECORDS_KEY,JSON.stringify(records));
+  }
+
+  var resultText = chosen === correct ? '<strong>回答正确！</strong>' : '<strong>回答错误。</strong>正确答案：' + labels[correct] + '. ' + q.opt[correct];
+  document.getElementById('qExp').innerHTML = resultText + '<br><br>' + q.exp;
+  document.getElementById('qExp').classList.add('show');
+  document.getElementById('btnNext').classList.add('show');
+  updateStats();
+}
+
+function nextQ(){
+  state.idx++;
+  renderQ();
+}
+
+function setMode(mode){
+  state.mode = mode;
+  state.idx = 0;
+  state.pool = [];
+  state.answered = false;
+  document.getElementById('btnStudy').className = mode==='study' ? 'active' : '';
+  document.getElementById('btnExam').className = mode==='exam' ? 'active' : '';
+  document.getElementById('qCard').style.display = 'block';
+  document.getElementById('finishCard').classList.remove('show');
+  renderQ();
+}
+
+function showFinish(pool){
+  document.getElementById('qCard').style.display = 'none';
+  var fc = document.getElementById('finishCard');
+  fc.classList.add('show');
+  var examDone = state.mode === 'exam' ? Math.min(state.idx, pool.length) : state.done;
+  var examRight = state.right;
+  var score = state.mode === 'exam' ? Math.round(examRight/20*100) : Math.round(state.right/state.done*100);
+  document.getElementById('finishTitle').textContent = state.mode === 'exam' ? '考试结束' : '学习完成';
+  document.getElementById('finishScore').textContent = state.mode === 'exam' ? examRight + '/20' : state.right + '/' + state.done;
+  var desc = state.mode === 'exam' ? ('共20题，答对' + examRight + '题，正确率' + score + '%') : ('共完成' + state.done + '题，答对' + state.right + '题，正确率' + score + '%');
+  document.getElementById('finishDesc').textContent = desc;
+}
+
+// ===== 筛选 =====
+document.getElementById('chapterFilter').addEventListener('change', function(){
+  state.chapter = this.value;
+  state.idx = 0;
+  state.pool = [];
+  state.answered = false;
+  renderQ();
+});
+
+// ===== 错题本 =====
+function showWrongBook(){
+  var list = document.getElementById('wrongList');
+  if(!state.wrongIds.length){
+    list.innerHTML = '<div class="empty-tip">暂无错题，继续保持！</div>';
+  } else {
+    var html = '';
+    var labels = ['A','B','C','D'];
+    for(var i=0;i<state.wrongIds.length;i++){
+      var q = null;
+      for(var j=0;j<QUESTIONS.length;j++){
+        if(QUESTIONS[j].id === state.wrongIds[i]){q=QUESTIONS[j];break;}
+      }
+      if(!q) continue;
+      html += '<div class="wrong-item"><div class="wi-q">'+q.id+'. '+q.q+'</div>';
+      html += '<div class="wi-a">正确答案：'+labels[q.ans]+'. '+q.opt[q.ans]+'</div>';
+      html += '<div class="wi-exp">'+q.exp+'</div></div>';
+    }
+    list.innerHTML = html;
+  }
+  document.getElementById('wrongModal').classList.add('show');
+}
+function closeWrong(){
+  document.getElementById('wrongModal').classList.remove('show');
+}
+document.getElementById('wrongModal').addEventListener('click', function(e){
+  if(e.target === this) closeWrong();
+});
+
+// ===== 重置 =====
+function resetAll(){
+  if(!confirm('确定要重置所有刷题记录吗？此操作不可撤销。')) return;
+  state.done = 0;
+  state.right = 0;
+  state.wrongIds = [];
+  state.idx = 0;
+  state.pool = [];
+  state.answered = false;
+  saveState();
+  document.getElementById('progressBar').style.width = '0%';
+  renderQ();
+}
+
+// ===== 键盘快捷键 =====
+document.addEventListener('keydown', function(e){
+  if(e.key >= '1' && e.key <= '4' && !state.answered){
+    var opts = document.querySelectorAll('.q-opt');
+    if(opts.length >= parseInt(e.key)) opts[parseInt(e.key)-1].click();
+  }
+  if(e.key === 'Enter' && state.answered){
+    nextQ();
+  }
+});
+
+// ===== 初始化 =====
+loadState();
+renderQ();
+
+// 更新用户状态显示
+(function updateUserStatus(){
+  var s=getSession();
+  var el=document.getElementById('userStatus');
+  if(s&&el){
+    var users=getUsers();var u=users[s.username]||{level:1};
+    el.innerHTML='<span style="color:#f5a623">'+s.username+' Lv.'+u.level+'</span> · <a href="profile.html" style="color:#4fc3f7">个人中心</a>';
+  }
+})();
+</script>
+</body>
+</html>

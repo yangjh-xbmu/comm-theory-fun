@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/app.js"></script>
+<title>真题对标 - 传思记·新传记忆站</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei","PingFang SC",sans-serif;}
+body{background:#f0f4f8;color:#333;line-height:1.7;}
+a{text-decoration:none;color:inherit;}
+.header{background:linear-gradient(135deg,#0f3460,#16213e);color:#fff;padding:20px 0;text-align:center;position:relative;overflow:hidden;}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#e94560,#f5a623,#0f3460);}
+.header h1{font-size:28px;margin-bottom:4px;text-shadow:0 2px 4px rgba(0,0,0,.3);}
+.header p{font-size:14px;opacity:.85;}
+.nav{background:#fff;padding:10px 5%;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:99;}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;}
+.nav a{font-size:14px;color:#555;padding:4px 10px;border-radius:6px;transition:.2s;}
+.nav a:hover,.nav a.active{background:#0f3460;color:#fff;}
+.nav-right{display:flex;align-items:center;gap:12px;margin-left:auto}
+.nav-btn{padding:5px 14px;border-radius:8px;font-size:13px;cursor:pointer;border:none;font-weight:600;transition:.2s;text-decoration:none}
+.btn-login{background:#4fc3f7;color:#0f3460}
+.btn-login:hover{background:#81d4fa}
+.nav-user{color:#0f3460;font-size:13px;display:flex;align-items:center;gap:8px}
+.btn-logout{background:transparent;color:#888;border:1px solid #ddd;font-size:12px;padding:4px 10px}
+.btn-logout:hover{color:#e94560;border-color:#e94560}
+.btn-profile{color:#4fc3f7;font-size:12px}
+.btn-profile:hover{text-decoration:underline}
+.container{max-width:900px;margin:20px auto;padding:0 16px;}
+.intro{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(15,52,96,.07);border-left:5px solid #0f3460;}
+.intro h2{color:#0f3460;font-size:20px;margin-bottom:10px;}
+.intro p{color:#666;font-size:14px;line-height:1.8;}
+.intro .tag{display:inline-block;background:#e8f4f8;color:#0f3460;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600;margin:2px 4px 2px 0;}
+.exam-card{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(15,52,96,.07);transition:.2s;}
+.exam-card:hover{box-shadow:0 4px 20px rgba(15,52,96,.12);}
+.exam-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.exam-src{font-size:12px;padding:4px 12px;border-radius:20px;font-weight:600;}
+.src-real{background:#fff3e0;color:#e65100;}
+.src-common{background:#e8f5e9;color:#2e7d32;}
+.exam-type{font-size:12px;padding:4px 12px;border-radius:20px;background:rgba(15,52,96,.1);color:#0f3460;font-weight:600;}
+.exam-q{font-size:16px;font-weight:600;color:#1a1a2e;line-height:1.7;margin-bottom:14px;padding:14px 16px;background:#f8f9fb;border-radius:10px;border-left:4px solid #e94560;}
+.exam-link{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.link-tag{font-size:13px;padding:5px 14px;border-radius:8px;background:#e8f4f8;color:#0f3460;font-weight:600;}
+.link-tag a{color:#0f3460;text-decoration:underline;}
+.exam-framework{background:#f8f9fb;border-radius:10px;padding:16px;border-left:4px solid #0f3460;}
+.exam-framework .fw-title{font-size:14px;font-weight:700;color:#0f3460;margin-bottom:8px;}
+.exam-framework ol{padding-left:20px;}
+.exam-framework li{font-size:14px;color:#555;margin-bottom:6px;line-height:1.7;}
+.exam-framework .score{color:#e94560;font-weight:600;font-size:13px;}
+.exam-framework .tip{margin-top:10px;padding:10px 14px;background:#fff8e1;border-radius:8px;font-size:13px;color:#795548;line-height:1.6;}
+.exam-framework .tip strong{color:#e65100;}
+.footer{text-align:center;padding:30px 16px;color:#aaa;font-size:13px;}
+@media(max-width:600px){
+  .header h1{font-size:22px;}
+  .exam-card{padding:16px;}
+  .nav-inner{gap:.6rem;}
+  .nav a{font-size:12px;padding:3px 6px;}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>真题对标</h1>
+  <p>你学的每个理论，考研真题里怎么考 · 答题框架一图看懂</p>
+</div>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html">首页</a>
+    <a href="communication.html">传播学解密</a>
+    <a href="china-news.html">中新史解密</a>
+    <a href="foreign-news.html">外新史解密</a>
+    <a href="cross-culture.html">跨文化传播</a>
+    <a href="exercise.html">刷题中心</a>
+    <a href="real-exam.html" class="active">真题对标</a>
+    <a href="essay.html">论述题框架</a>
+    <a href="game.html">趣味乐园</a>
+    <span class="nav-right" id="navRight"><a href="auth.html" class="nav-btn btn-login">登录/注册</a></span>
+  </div>
+</nav>
+<div class="container">
+
+  <div class="intro">
+    <h2>为什么要有「真题对标」？</h2>
+    <p>老师问：你学这些理论到底为了什么？答案是：<strong>为了考试能用出来。</strong></p>
+    <p>这个页面把跨文化传播模块的每个核心理论，跟真实考题/高频题型对标——让你知道「这个理论考研怎么考、考什么、怎么答」。</p>
+    <p style="margin-top:10px;">
+      <span class="tag">真题来源：公开可查</span>
+      <span class="tag">答题框架：踩分点导向</span>
+      <span class="tag">理论对标：一一映射</span>
+    </p>
+  </div>
+
+  <!-- 真题1 -->
+  <div class="exam-card">
+    <div class="exam-meta">
+      <span class="exam-src src-real">真题来源：青岛大学考研真题</span>
+      <span class="exam-type">简答题（10分）</span>
+    </div>
+    <div class="exam-q">简述霍尔的高语境文化和低语境文化理论。</div>
+    <div class="exam-link">
+      <span class="link-tag">对应理论：高低语境文化</span>
+      <span class="link-tag">对应卡片：<a href="cross-culture.html">跨文化传播第4卡</a></span>
+      <span class="link-tag">对应场景题：<a href="exercise.html">刷题中心·场景应用Q101</a></span>
+    </div>
+    <div class="exam-framework">
+      <div class="fw-title">答题框架（踩分点）</div>
+      <ol>
+        <li><strong>定义：</strong>高低语境文化由爱德华·T·霍尔在1976年《超越文化》中提出，核心是信息传递依赖两条路径——说出来的语言和没说出来的语境。<span class="score">（2分）</span></li>
+        <li><strong>跷跷板模型：</strong>总信息量不变，语言和语境是跷跷板两端。高语境文化信息承载侧重语境、默契、关系；低语境文化侧重语言本身。<span class="score">（3分）</span></li>
+        <li><strong>代表国家：</strong>高语境=中国、日本、韩国、阿拉伯；低语境=美国、德国、瑞士、北欧。<span class="score">（2分）</span></li>
+        <li><strong>沟通风格差异：</strong>高语境含蓄委婉（"再考虑考虑"=不行），低语境直白明确（"I disagree because..."）。<span class="score">（2分）</span></li>
+        <li><strong>意义：</strong>解释了跨文化沟通中常见的误解现象，为跨文化传播实践提供理论依据。<span class="score">（1分）</span></li>
+      </ol>
+      <div class="tip"><strong>💡 传思记记忆锚点：</strong>背定义容易忘，但记住「领导回复'再考虑考虑'，你以为真要再考虑」这个场景，考场上跷跷板模型自动浮现。</div>
+    </div>
+  </div>
+
+  <!-- 真题2 -->
+  <div class="exam-card">
+    <div class="exam-meta">
+      <span class="exam-src src-real">真题来源：智慧树跨文化交流章节测试（西安欧亚学院）</span>
+      <span class="exam-type">选择题</span>
+    </div>
+    <div class="exam-q">系统地研究跨文化传播活动的第一人是（）。<br>A.斯图亚特·霍尔 B.爱德华·T·霍尔 C.霍夫斯泰德 D.萨莫瓦尔</div>
+    <div class="exam-link">
+      <span class="link-tag">对应理论：霍尔《无声的语言》</span>
+      <span class="link-tag">对应卡片：<a href="cross-culture.html">跨文化传播第3卡</a></span>
+      <span class="link-tag">对应场景题：<a href="exercise.html">刷题中心·场景应用Q126</a></span>
+    </div>
+    <div class="exam-framework">
+      <div class="fw-title">答案与解析</div>
+      <ol>
+        <li><strong>答案：B. 爱德华·T·霍尔</strong></li>
+        <li>霍尔1959年出版《无声的语言》，标志着跨文化传播成为独立学科。他首次系统研究了文化差异对传播的影响。</li>
+        <li><strong>易错点：</strong>不要选斯图亚特·霍尔——他是英国文化研究学者（编码/解码、表征理论），跟爱德华·T·霍尔是两个人。</li>
+      </ol>
+      <div class="tip"><strong>💡 传思记记忆锚点：</strong>「两个霍尔」是高频考点。记法：Edward Hall = High/Low context（高低调）；Stuart Hall = Encoding/Decoding（编解码）。</div>
+    </div>
+  </div>
+
+  <!-- 真题3 -->
+  <div class="exam-card">
+    <div class="exam-meta">
+      <span class="exam-src src-real">真题来源：青岛大学考研真题</span>
+      <span class="exam-type">简答题（10分）</span>
+    </div>
+    <div class="exam-q">什么是文化休克？</div>
+    <div class="exam-link">
+      <span class="link-tag">对应理论：文化休克（奥贝格）</span>
+      <span class="link-tag">对应卡片：<a href="cross-culture.html">跨文化传播第2卡</a></span>
+      <span class="link-tag">对应场景题：<a href="exercise.html">刷题中心·场景应用Q102</a></span>
+    </div>
+    <div class="exam-framework">
+      <div class="fw-title">答题框架（踩分点）</div>
+      <ol>
+        <li><strong>提出者：</strong>卡尔沃·奥贝格（Kalervo Oberg），1960年。<span class="score">（1分）</span></li>
+        <li><strong>定义：</strong>文化休克是指个体进入异文化环境后，因失去熟悉的社会交往符号和规则而产生的焦虑、困惑和心理不适。<span class="score">（3分）</span></li>
+        <li><strong>U型曲线四阶段：</strong>①蜜月期（新鲜兴奋）→ ②沮丧期（焦虑想家，最难）→ ③适应期（逐渐调整）→ ④融入期（双向适应）。<span class="score">（4分）</span></li>
+        <li><strong>产生原因：</strong>熟悉的文化规则不再适用，新的文化模式带来不确定性和模糊性，导致心理紧张。<span class="score">（2分）</span></li>
+      </ol>
+      <div class="tip"><strong>💡 传思记记忆锚点：</strong>记住「留学生小李第一周到处拍照，第三个月想家想哭」——蜜月期到沮丧期的转变，就是U型曲线。</div>
+    </div>
+  </div>
+
+  <!-- 真题4 -->
+  <div class="exam-card">
+    <div class="exam-meta">
+      <span class="exam-src src-real">真题来源：跨文化传播期末考试题（公开）</span>
+      <span class="exam-type">简答题</span>
+    </div>
+    <div class="exam-q">简述跨文化传播中的「文化适应」概念。</div>
+    <div class="exam-link">
+      <span class="link-tag">对应理论：文化适应策略（贝里模型）</span>
+      <span class="link-tag">对应卡片：<a href="cross-culture.html">跨文化传播第6卡</a></span>
+      <span class="link-tag">对应场景题：<a href="exercise.html">刷题中心·场景应用Q106</a></span>
+    </div>
+    <div class="exam-framework">
+      <div class="fw-title">答题框架（踩分点）</div>
+      <ol>
+        <li><strong>定义：</strong>文化适应是指不同文化群体持续接触后，原有文化模式发生变化的过程。<span class="score">（2分）</span></li>
+        <li><strong>贝里四策略：</strong>①整合（保留母文化+融入新文化）②同化（放弃母文化+融入新文化）③分离（保留母文化+不融入）④边缘化（放弃母文化+不融入）。<span class="score">（4分）</span></li>
+        <li><strong>影响因素：</strong>个体差异（性格、语言能力）、社会环境（接纳程度）、文化距离（两种文化差异大小）。<span class="score">（2分）</span></li>
+        <li><strong>意义：</strong>整合策略通常带来最佳心理适应效果，边缘化策略最差。<span class="score">（2分）</span></li>
+      </ol>
+      <div class="tip"><strong>💡 传思记记忆锚点：</strong>留学生A只跟中国人玩=分离；留学生B交了当地朋友又跟中国人聚餐=整合。两个场景，四个策略全记住。</div>
+    </div>
+  </div>
+
+  <!-- 真题5 -->
+  <div class="exam-card">
+    <div class="exam-meta">
+      <span class="exam-src src-real">真题来源：跨文化传播期末考试题（公开）</span>
+      <span class="exam-type">选择题</span>
+    </div>
+    <div class="exam-q">根据霍夫斯泰德的文化维度理论，哪个维度描述的是社会成员对权威的接受程度？<br>A.权力距离 B.个人主义与集体主义 C.男性化与女性化 D.长期导向与短期导向</div>
+    <div class="exam-link">
+      <span class="link-tag">对应理论：霍夫斯泰德文化维度</span>
+      <span class="link-tag">对应卡片：<a href="cross-culture.html">跨文化传播相关卡片</a></span>
+      <span class="link-tag">对应场景题：<a href="exercise.html">刷题中心·场景应用Q116</a></span>
+    </div>
+    <div class="exam-framework">
+      <div class="fw-title">答案与解析</div>
+      <ol>
+        <li><strong>答案：A. 权力距离（Power Distance Index, PDI）</strong></li>
+        <li>权力距离衡量一个文化中人们对权力不平等的接受程度。高权力距离文化（如中国，PDI=80）接受等级，不质疑上级；低权力距离文化（如美国，PDI=40）平等质疑，敢于挑战权威。</li>
+        <li><strong>扩展：</strong>霍夫斯泰德最初提出4个维度（1980），后由邦德补充第5个（长期导向）。考试常考5个维度的名称和含义。</li>
+      </ol>
+      <div class="tip"><strong>💡 传思记记忆锚点：</strong>中国公司开会没人敢插嘴 vs 美国公司实习生敢质疑CEO——这个场景就是权力距离差异。</div>
+    </div>
+  </div>
+
+  <!-- 真题6 -->
+  <div class="exam-card">
+    <div class="exam-meta">
+      <span class="exam-src src-common">高频论述题型（多校常考）</span>
+      <span class="exam-type">论述题（20-25分）</span>
+    </div>
+    <div class="exam-q">论述媒介帝国主义对发展中国家文化传播的影响，并结合实际进行分析。</div>
+    <div class="exam-link">
+      <span class="link-tag">对应理论：媒介帝国主义（席勒）</span>
+      <span class="link-tag">对应卡片：<a href="cross-culture.html">跨文化传播相关卡片</a></span>
+      <span class="link-tag">对应场景题：<a href="exercise.html">刷题中心·场景应用Q117</a></span>
+    </div>
+    <div class="exam-framework">
+      <div class="fw-title">答题框架（踩分点）</div>
+      <ol>
+        <li><strong>理论阐述：</strong>席勒的媒介帝国主义理论——西方（尤其美国）通过媒介输出控制发展中国家的话语权和文化市场。<span class="score">（4分）</span></li>
+        <li><strong>核心特征：</strong>①媒介内容单向流动（西方→发展中国家）②新闻议程由西方通讯社设定③文化产品（电影、音乐）占领市场④本土文化产业萎缩。<span class="score">（6分）</span></li>
+        <li><strong>实际案例：</strong>非洲某国院线90%被好莱坞占据、本土电影人找不到投资；或四大数据通讯社（美联社、路透社、法新社、合众社）垄断全球新闻流动。<span class="score">（5分）</span></li>
+        <li><strong>反思：</strong>汤林森质疑——文化同质化未必是某国"故意"输出，可能是全球化现代性本身的后果。NWICO倡议试图改变这种不平等格局。<span class="score">（5分）</span></li>
+        <li><strong>升华：</strong>数字时代新挑战——流媒体平台（Netflix）延续媒介帝国主义逻辑，但也为本土内容（如韩剧、日漫）提供了全球传播渠道，格局更复杂。<span class="score">（5分）</span></li>
+      </ol>
+      <div class="tip"><strong>💡 传思记记忆锚点：</strong>记住「非洲院线90%被好莱坞占据」这个场景，考场上立刻联想到媒介帝国主义。然后用汤林森的反思做升华，用NWICO做延伸——一道论述题的理论链条就串起来了。</div>
+    </div>
+  </div>
+
+  <!-- 真题7 -->
+  <div class="exam-card">
+    <div class="exam-meta">
+      <span class="exam-src src-common">高频论述题型（多校常考）</span>
+      <span class="exam-type">论述题（20分）</span>
+    </div>
+    <div class="exam-q">结合实例论述全球本土化（Glocalization）策略在跨文化传播中的作用与意义。</div>
+    <div class="exam-link">
+      <span class="link-tag">对应理论：Glocalization（全球本土化）</span>
+      <span class="link-tag">对应卡片：<a href="cross-culture.html">跨文化传播相关卡片</a></span>
+      <span class="link-tag">对应场景题：<a href="exercise.html">刷题中心·场景应用Q112</a></span>
+    </div>
+    <div class="exam-framework">
+      <div class="fw-title">答题框架（踩分点）</div>
+      <ol>
+        <li><strong>概念：</strong>Glocalization = Globalization + Localization，即全球品牌根据本地文化调整产品和传播策略。源自罗伯特·罗伯逊。<span class="score">（3分）</span></li>
+        <li><strong>核心逻辑：</strong>不是"一刀切"的全球化，也不是完全的本土化，而是"全球框架+本地适配"。既保持品牌一致性，又尊重文化差异。<span class="score">（4分）</span></li>
+        <li><strong>正面案例：</strong>①麦当劳在印度不卖牛肉（文化尊重）②迪士尼巴黎失败后调整策略（尊重法国文化）成功③肯德基在中国推出豆浆油条。<span class="score">（5分）</span></li>
+        <li><strong>反面案例：</strong>迪士尼巴黎最初失败——照搬美国模式，忽略法国文化自尊心，被抵制。调整后（法语服务、法国餐饮）才成功。<span class="score">（4分）</span></li>
+        <li><strong>意义：</strong>①降低文化折扣②避免文化冲突③提升品牌亲和力④是对文化帝国主义的温和替代方案。<span class="score">（4分）</span></li>
+      </ol>
+      <div class="tip"><strong>💡 传思记记忆锚点：</strong>记住「麦当劳在印度不卖牛肉」——一句话讲清Glocalization。然后「迪士尼巴黎先失败后成功」做正反对比——论述题案例就有了。</div>
+    </div>
+  </div>
+
+  <!-- 真题8 -->
+  <div class="exam-card">
+    <div class="exam-meta">
+      <span class="exam-src src-common">高频论述题型（多校常考）</span>
+      <span class="exam-type">论述题（20分）</span>
+    </div>
+    <div class="exam-q">论述萨义德《东方学》的核心观点及其对跨文化传播研究的意义。</div>
+    <div class="exam-link">
+      <span class="link-tag">对应理论：萨义德《东方学》</span>
+      <span class="link-tag">对应卡片：<a href="cross-culture.html">跨文化传播相关卡片</a></span>
+      <span class="link-tag">对应场景题：<a href="exercise.html">刷题中心·场景应用Q111</a></span>
+    </div>
+    <div class="exam-framework">
+      <div class="fw-title">答题框架（踩分点）</div>
+      <ol>
+        <li><strong>作者与背景：</strong>爱德华·萨义德（Edward Said），巴勒斯坦裔美国学者，1978年出版《东方学》。<span class="score">（2分）</span></li>
+        <li><strong>核心观点：</strong>「东方」不是地理概念，而是西方建构的话语产物。西方通过学术、文学、媒体建构了一个刻板的「东方」形象——落后、神秘、危险、需要被「拯救」。<span class="score">（5分）</span></li>
+        <li><strong>权力关系：</strong>东方学不是中性知识，是权力工具——通过定义「东方」，西方确立了自身的优越地位。知识和权力不可分割（受福柯影响）。<span class="score">（4分）</span></li>
+        <li><strong>跨文化传播意义：</strong>①揭示了跨文化传播中的话语不平等②解释了刻板印象的根源（好莱坞电影里的阿拉伯人=恐怖分子）③提醒跨文化研究警惕「自我中心」视角。<span class="score">（5分）</span></li>
+        <li><strong>局限与反思：</strong>有学者批评萨义德将「西方」过度同质化，忽略了西方内部的多样性。但整体上，《东方学》仍是跨文化研究的里程碑。<span class="score">（4分）</span></li>
+      </ol>
+      <div class="tip"><strong>💡 传思记记忆锚点：</strong>记住「好莱坞电影里阿拉伯人总是恐怖分子」——东方学的活教材。然后联想到刻板印象、话语权力——论述题的逻辑链就出来了。</div>
+    </div>
+  </div>
+
+  <div class="intro" style="border-left-color:#e94560;">
+    <h2 style="color:#e94560;">使用说明</h2>
+    <p><strong>橙色标签</strong>＝真实考题（来源可查）；<strong>绿色标签</strong>＝高频论述题型（多校常考，非特定来源）。</p>
+    <p>每道题的「答题框架」按踩分点拆分，括号内是建议分值。<strong>记忆锚点</strong>是传思记独有的——用场景帮你记住答题逻辑，不是死背框架。</p>
+    <p style="margin-top:10px;color:#999;font-size:13px;">注：考研真题版权归属各院校，本页仅做学习参考。建议同时查阅目标院校官方公布的历年真题。</p>
+  </div>
+
+</div>
+<div class="footer">传思记 · 让新传理论从「背了就忘」变成「遇事就想起」</div>
+
+<script>
+var SESSION_KEY='chuansiji_session';
+var USERS_KEY='chuansiji_users';
+function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))}catch(e){return null}}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function updateNav(){
+    var s=getSession();
+    var nav=document.getElementById('navRight');
+    if(!nav)return;
+    if(s){
+        var users=getUsers();
+        var u=users[s.username]||{level:1};
+        nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span style="color:#f5a623;font-size:12px">Lv.'+u.level+'</span><a href="profile.html" class="btn-profile">个人中心</a><button class="btn-logout nav-btn" onclick="doLogout()">退出</button></div>';
+    } else {
+        nav.innerHTML='<a href="auth.html" class="nav-btn btn-login">登录/注册</a>';
+    }
+}
+function doLogout(){
+    localStorage.removeItem(SESSION_KEY);
+    updateNav();
+    location.reload();
+}
+updateNav();
+</script>
+</body>
+</html>

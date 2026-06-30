@@ -1,0 +1,120 @@
+/* 传思记 Design System —— 设计令牌 + 复用组件 */
+:root {
+  /* 色板 */
+  --c-primary: #0f3460;
+  --c-primary-2: #16213e;
+  --c-primary-3: #1a5276;
+  --c-accent: #e94560;
+  --c-warn: #f5a623;
+  --c-info: #4fc3f7;
+  --c-success: #27ae60;
+  --c-danger: #e74c3c;
+
+  --c-bg: #f0f4f8;
+  --c-surface: #ffffff;
+  --c-text: #2b3445;
+  --c-text-muted: #8a96a6;
+  --c-border: #e4e9f0;
+
+  /* 间距阶梯 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-8: 48px;
+
+  /* 圆角 */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
+
+  /* 阴影 */
+  --sh-1: 0 2px 12px rgba(15,52,96,.08);
+  --sh-2: 0 8px 28px rgba(15,52,96,.16);
+
+  /* 字号 */
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 26px; --fs-2xl: 34px;
+
+  --font: "Microsoft YaHei","PingFang SC","微软雅黑",-apple-system,sans-serif;
+}
+
+/* 通用工具 */
+.ds-container { max-width: 1100px; margin: 0 auto; padding: 0 var(--sp-5); }
+.ds-stack > * + * { margin-top: var(--sp-4); }
+
+/* 按钮 */
+.ds-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  padding: 10px 22px; border: none; border-radius: var(--r-sm);
+  font-family: var(--font); font-size: var(--fs-sm); font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: .2s; line-height: 1;
+}
+.ds-btn:active { transform: translateY(1px); }
+.ds-btn--primary { background: linear-gradient(135deg, var(--c-primary), var(--c-primary-3)); color: #fff; }
+.ds-btn--primary:hover { box-shadow: 0 4px 14px rgba(15,52,96,.4); transform: translateY(-2px); }
+.ds-btn--outline { background: var(--c-surface); color: var(--c-primary); border: 2px solid var(--c-primary); }
+.ds-btn--outline:hover { background: var(--c-bg); }
+.ds-btn--danger { background: var(--c-danger); color: #fff; }
+.ds-btn--danger:hover { background: #c0392b; }
+.ds-btn--ghost { background: transparent; color: var(--c-text-muted); border: 1px solid var(--c-border); }
+.ds-btn--ghost:hover { color: var(--c-accent); border-color: var(--c-accent); }
+.ds-btn--sm { padding: 6px 14px; font-size: var(--fs-xs); }
+.ds-btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+
+/* 卡片 */
+.ds-card {
+  background: var(--c-surface); border-radius: var(--r-md);
+  padding: var(--sp-5); box-shadow: var(--sh-1);
+}
+.ds-card__title {
+  font-size: var(--fs-lg); color: var(--c-primary); font-weight: 700;
+  margin-bottom: var(--sp-4); padding-bottom: var(--sp-3);
+  border-bottom: 2px solid var(--c-bg);
+}
+
+/* 表单 */
+.ds-field { margin-bottom: var(--sp-4); }
+.ds-label { display: block; font-size: var(--fs-sm); color: #55606f; font-weight: 600; margin-bottom: var(--sp-1); }
+.ds-input {
+  width: 100%; padding: 12px 14px; border: 2px solid var(--c-border);
+  border-radius: var(--r-sm); font-size: var(--fs-md); font-family: var(--font);
+  outline: none; transition: .2s; background: #fff; color: var(--c-text);
+}
+.ds-input:focus { border-color: var(--c-primary); }
+
+/* 导航 */
+.ds-nav {
+  background: var(--c-primary); padding: 14px 5%;
+  display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 99; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.ds-nav__logo { color: #fff; font-size: var(--fs-lg); font-weight: 700; text-decoration: none; }
+.ds-nav__links { display: flex; gap: var(--sp-5); list-style: none; flex-wrap: wrap; }
+.ds-nav__links a { color: #e8edf3; font-size: var(--fs-sm); text-decoration: none; transition: .2s; }
+.ds-nav__links a:hover { color: var(--c-info); }
+.ds-nav__right { display: flex; align-items: center; gap: var(--sp-3); }
+
+/* 徽章 */
+.ds-badge {
+  display: inline-block; padding: 2px 10px; border-radius: var(--r-pill);
+  font-size: var(--fs-xs); font-weight: 600;
+}
+.ds-badge--info { background: rgba(79,195,247,.18); color: #0277bd; }
+.ds-badge--warn { background: rgba(245,166,35,.18); color: #b8770a; }
+.ds-badge--danger { background: rgba(231,76,60,.16); color: #c0392b; }
+.ds-badge--success { background: rgba(39,174,96,.16); color: #1e8449; }
+
+/* 表格 */
+.ds-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.ds-table th, .ds-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--c-border); }
+.ds-table th { color: var(--c-text-muted); font-weight: 600; background: #fafbfd; white-space: nowrap; }
+.ds-table tr:hover td { background: #fafbfd; }
+
+/* 消息 */
+.ds-msg { font-size: var(--fs-sm); min-height: 20px; text-align: center; }
+.ds-msg--error { color: var(--c-accent); }
+.ds-msg--success { color: var(--c-success); }
+
+/* 进度条 */
+.ds-progress { background: #e0e6ed; border-radius: var(--r-sm); height: 8px; overflow: hidden; }
+.ds-progress__fill { height: 100%; background: linear-gradient(90deg, var(--c-warn), var(--c-accent)); border-radius: var(--r-sm); transition: width .3s; }
+
+@media (max-width: 640px) {
+  .ds-nav__links { gap: var(--sp-3); }
+  .ds-card { padding: var(--sp-4); }
+}

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/app.js"></script>
+    <title>趣味乐园 - 传思记</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif;}
+        body{background-color:#f0f4f9;color:#333;line-height:1.6;}
+
+        header{background:#0f3460;padding:1rem 5%;position:sticky;top:0;z-index:99;}
+        .nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+        .logo{color:#fff;font-size:1.5rem;font-weight:bold;}
+        .nav-list{display:flex;gap:2rem;list-style:none;}
+        .nav-list a{color:#eee;text-decoration:none;font-size:1rem;}
+        .nav-list a:hover{color:#81c7ff;}
+        .nav-right{display:flex;align-items:center;gap:12px}
+        .nav-btn{padding:6px 16px;border-radius:8px;font-size:14px;cursor:pointer;border:none;font-weight:600;transition:.2s;text-decoration:none}
+        .btn-login{background:#4fc3f7;color:#0f3460}
+        .btn-login:hover{background:#81d4fa}
+        .nav-user{color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+        .btn-logout{background:transparent;color:#ccc;border:1px solid #666;font-size:12px;padding:4px 10px}
+        .btn-logout:hover{color:#e94560;border-color:#e94560}
+        .btn-profile{color:#4fc3f7;font-size:12px}
+        .btn-profile:hover{text-decoration:underline}
+        .nav-list a.active{color:#81c7ff;}
+
+        .banner{background:linear-gradient(135deg,#16406b,#0f3460);color:#fff;text-align:center;padding:3rem 2%;}
+        .banner h1{font-size:2.2rem;margin-bottom:0.5rem;}
+
+        .container{max-width:850px;margin:3rem auto;padding:0 5%;}
+        .title{font-size:1.8rem;color:#0f3460;margin-bottom:2rem;border-left:5px solid #0f3460;padding-left:1rem;}
+
+        .game-box{background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.08);padding:2rem;text-align:center;}
+        .game-info{display:flex;justify-content:space-around;max-width:500px;margin:0 auto 1.5rem;gap:1rem;flex-wrap:wrap;}
+        .info-card{background:#f0f4f9;border-radius:10px;padding:0.8rem 1.2rem;min-width:140px;}
+        .info-card h3{font-size:1rem;color:#0f3460;margin-bottom:0.3rem;}
+        .info-card div{font-size:1.3rem;font-weight:bold;color:#16406b;}
+
+        /* 连连看棋盘 */
+        #board{
+            display:grid;
+            grid-template-columns:repeat(6,1fr);
+            gap:10px;
+            max-width:600px;
+            margin:0 auto 2rem;
+        }
+        .cell{
+            background:#e8f4f8;
+            border:2px solid #0f3460;
+            border-radius:8px;
+            padding:10px 5px;
+            font-size:13px;
+            cursor:pointer;
+            transition:0.2s;
+            min-height:60px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .cell:hover{background:#d0e6f2;}
+        .cell.selected{background:#81c7ff;border-color:#0f3460;color:#fff;}
+        .cell.match{background:#a5d6a7;border-color:#2e7d32;color:#fff;pointer-events:none;}
+
+        .game-desc{margin:1rem 0 1.5rem;color:#555;line-height:1.8;}
+        .btn{padding:0.9rem 2.5rem;background:#0f3460;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:1rem;transition:0.3s;}
+        .btn:hover{background:#16406b;}
+
+        footer{background:#0f3460;color:#fff;text-align:center;padding:2rem;margin-top:3rem;}
+
+        @media (max-width:768px){
+            .nav-list{gap:0.8rem;font-size:0.9rem;}
+            .banner h1{font-size:1.6rem;}
+            #board{grid-template-columns:repeat(4,1fr);}
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <div class="logo">传思记</div>
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="communication.html">传播学解密</a></li>
+                <li><a href="china-news.html">中新史解密</a></li>
+                <li><a href="foreign-news.html">外新史解密</a></li>
+                <li><a href="cross-culture.html">跨文化传播</a></li>
+                <li><a href="exercise.html">刷题中心</a></li>
+                <li><a href="game.html" class="active">趣味乐园</a></li>
+            </ul>
+            <div class="nav-right" id="navRight">
+                <a href="auth.html" class="nav-btn btn-login">登录/注册</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="banner">
+        <h1>新传考点连连看</h1>
+        <p>配对名词—学者/定义，轻松背考研考点</p>
+    </section>
+
+    <div class="container">
+        <h2 class="title">知识点连连看</h2>
+        <div class="game-box">
+            <div class="game-info">
+                <div class="info-card">
+                    <h3>已配对</h3>
+                    <div id="matched">0</div>
+                </div>
+                <div class="info-card">
+                    <h3>用时</h3>
+                    <div id="time">0s</div>
+                </div>
+                <div class="info-card">
+                    <h3>总分</h3>
+                    <div id="score">0</div>
+                </div>
+            </div>
+
+            <div id="board"></div>
+
+            <p class="game-desc">规则：点击两张相同考点配对<br>例如：把关人 ↔ 卢因；拟态环境 ↔ 李普曼</p>
+            <button class="btn" onclick="initGame()">重新开始</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>传思记 · 专注新闻传播学专业理论记忆学习</p>
+    </footer>
+
+    <script>
+        // 新传考研考点配对库（名词 ↔ 对应人物/定义）
+        const pairs = [
+            {a:"把关人",b:"卢因"},
+            {a:"拟态环境",b:"李普曼"},
+            {a:"沉默的螺旋",b:"诺依曼"},
+            {a:"议程设置",b:"麦库姆斯"},
+            {a:"培养理论",b:"格伯纳"},
+            {a:"知沟理论",b:"蒂奇纳"},
+            {a:"媒介即讯息",b:"麦克卢汉"},
+            {a:"普利策",b:"黄色新闻"},
+            {a:"邵飘萍",b:"京报"},
+            {a:"梁启超",b:"时务报"},
+            {a:"文化休克",b:"跨文化适应"},
+            {a:"文化折扣",b:"霍斯金斯"}
+        ];
+
+        let board = document.getElementById("board");
+        let matchedEl = document.getElementById("matched");
+        let timeEl = document.getElementById("time");
+        let scoreEl = document.getElementById("score");
+
+        let items = [];
+        let selected = null;
+        let matched = 0;
+        let score = 0;
+        let startTime;
+        let timer;
+
+        function initGame(){
+            clearInterval(timer);
+            matched = 0;
+            score = 0;
+            matchedEl.textContent = 0;
+            scoreEl.textContent = 0;
+            timeEl.textContent = "0s";
+            startTime = Date.now();
+            timer = setInterval(()=>{
+                let s = Math.floor((Date.now()-startTime)/1000);
+                timeEl.textContent = s+"s";
+            },1000);
+
+            // 生成打乱的卡片
+            items = [];
+            pairs.forEach(p=>{
+                items.push(p.a);
+                items.push(p.b);
+            });
+            // 洗牌
+            items.sort(()=>Math.random()-0.5);
+
+            // 渲染棋盘
+            board.innerHTML = "";
+            selected = null;
+            items.forEach((txt,i)=>{
+                let div = document.createElement("div");
+                div.className = "cell";
+                div.textContent = txt;
+                div.dataset.id = i;
+                div.onclick = ()=>clickCell(div);
+                board.appendChild(div);
+            });
+        }
+
+        // 判断两个内容是否是一对
+        function isMatch(a,b){
+            for(let p of pairs){
+                if((p.a===a&&p.b===b)||(p.a===b&&p.b===a)) return true;
+            }
+            return false;
+        }
+
+        function clickCell(cell){
+            if(cell.classList.contains("match")) return;
+            if(selected===cell) return;
+
+            if(!selected){
+                selected = cell;
+                cell.classList.add("selected");
+            }else{
+                let a = selected.textContent;
+                let b = cell.textContent;
+                if(isMatch(a,b)){
+                    // 配对成功
+                    selected.classList.add("match");
+                    cell.classList.add("match");
+                    selected.classList.remove("selected");
+                    matched++;
+                    score+=10;
+                    matchedEl.textContent = matched;
+                    scoreEl.textContent = score;
+
+                    // 全部通关
+                    if(matched===pairs.length){
+                        clearInterval(timer);
+                        alert("🎉 恭喜通关！\n得分："+score+"\n用时："+timeEl.textContent);
+                    }
+                }else{
+                    // 配对失败
+                    setTimeout(()=>{
+                        selected.classList.remove("selected");
+                    },300);
+                }
+                selected = null;
+            }
+        }
+
+        window.onload = initGame;
+    </script>
+
+<script>
+var SESSION_KEY='chuansiji_session';
+var USERS_KEY='chuansiji_users';
+function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))}catch(e){return null}}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function updateNav(){
+    var s=getSession();
+    var nav=document.getElementById('navRight');
+    if(!nav)return;
+    if(s){
+        var users=getUsers();
+        var u=users[s.username]||{level:1};
+        nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span style="color:#f5a623;font-size:12px">Lv.'+u.level+'</span><a href="profile.html" class="btn-profile">个人中心</a><button class="btn-logout nav-btn" onclick="doLogout()">退出</button></div>';
+    } else {
+        nav.innerHTML='<a href="auth.html" class="nav-btn btn-login">登录/注册</a>';
+    }
+}
+function doLogout(){
+    localStorage.removeItem(SESSION_KEY);
+    updateNav();
+    location.reload();
+}
+updateNav();
+</script>
+</body>
+</html>

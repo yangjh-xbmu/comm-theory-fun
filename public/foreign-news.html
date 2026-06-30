@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/app.js"></script>
+    <title>外新史解密 - 传思记</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif;}
+        body{background-color:#f5f7fa;color:#333;line-height:1.6;}
+        header{background:#0f3460;padding:1rem 5%;position:sticky;top:0;z-index:99;}
+        .nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+        .logo{color:#fff;font-size:1.5rem;font-weight:bold;}
+        .nav-list{display:flex;gap:1.5rem;list-style:none;flex-wrap:wrap;}
+        .nav-list a{color:#eee;text-decoration:none;font-size:0.95rem;transition:0.3s;}
+        .nav-list a:hover{color:#4fc3f7;}
+        .nav-right{display:flex;align-items:center;gap:12px}
+        .nav-btn{padding:6px 16px;border-radius:8px;font-size:14px;cursor:pointer;border:none;font-weight:600;transition:.2s;text-decoration:none}
+        .btn-login{background:#4fc3f7;color:#0f3460}
+        .btn-login:hover{background:#81d4fa}
+        .nav-user{color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+        .btn-logout{background:transparent;color:#ccc;border:1px solid #666;font-size:12px;padding:4px 10px}
+        .btn-logout:hover{color:#e94560;border-color:#e94560}
+        .btn-profile{color:#4fc3f7;font-size:12px}
+        .btn-profile:hover{text-decoration:underline}
+        .nav-list a.active{color:#4fc3f7;font-weight:bold;}
+
+        .banner{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;text-align:center;padding:3.5rem 2% 2.5rem;}
+        .banner h1{font-size:2.2rem;margin-bottom:0.5rem;}
+        .banner p{opacity:0.9;font-size:1.05rem;}
+        .banner .sub{margin-top:0.8rem;opacity:0.7;font-size:0.9rem;}
+
+        .container{max-width:1100px;margin:2.5rem auto;padding:0 5%;}
+
+        .q-item{background:#fff;border-radius:14px;box-shadow:0 2px 15px rgba(0,0,0,0.08);margin-bottom:1.5rem;overflow:hidden;transition:0.3s;border-left:5px solid #2e7d32;}
+        .q-item:hover{box-shadow:0 6px 25px rgba(46,125,50,0.13);}
+
+        .q-header{padding:1.3rem 1.5rem;cursor:pointer;display:flex;align-items:center;gap:1rem;transition:0.3s;}
+        .q-header:hover{background:#f0faf0;}
+        .q-num{background:#2e7d32;color:#fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:bold;flex-shrink:0;}
+        .q-title{font-size:1.15rem;color:#222;font-weight:bold;flex:1;}
+        .q-tag{background:#f0faf0;color:#2e7d32;border-radius:12px;padding:2px 10px;font-size:0.78rem;white-space:nowrap;border:1px solid #c8e6c9;}
+        .q-arrow{font-size:0.9rem;color:#999;transition:0.3s;}
+
+        .q-body{display:none;padding:0 1.5rem 1.5rem;}
+        .q-body.open{display:block;}
+
+        .layer{margin-bottom:1.2rem;border-radius:10px;padding:1.2rem;position:relative;}
+        .layer-label{font-size:0.8rem;font-weight:bold;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem;}
+        .layer-content{font-size:0.95rem;line-height:1.75;color:#333;}
+
+        .layer-today{background:#fff8f0;border-left:4px solid #f5a623;}
+        .layer-today .layer-label{color:#d48806;}
+
+        .layer-past{background:#f0f7ff;border-left:4px solid #1890ff;}
+        .layer-past .layer-label{color:#096dd9;}
+
+        .layer-turn{background:#f0fff0;border-left:4px solid #52c41a;}
+        .layer-turn .layer-label{color:#389e0d;}
+
+        .layer-locked{background:#fafafa;border-left:4px solid #bbb;position:relative;overflow:hidden;}
+        .layer-locked .layer-label{color:#999;}
+        .layer-locked .layer-content{filter:blur(5px);user-select:none;pointer-events:none;}
+        .lock-overlay{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(250,250,250,0.6);z-index:2;}
+        .lock-overlay .lock-icon{font-size:1.5rem;margin-bottom:0.3rem;}
+        .lock-overlay .lock-text{font-size:0.85rem;color:#2e7d32;font-weight:bold;}
+        .unlock-btn{margin-top:0.5rem;padding:4px 16px;background:#2e7d32;color:#fff;border:none;border-radius:6px;font-size:0.82rem;cursor:pointer;transition:0.3s;}
+        .unlock-btn:hover{background:#1b5e20;}
+
+        /* 解锁弹窗 */
+        .unlock-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center}
+        .unlock-modal.show{display:flex}
+        .unlock-card{background:#fff;border-radius:16px;padding:32px;max-width:400px;width:90%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);position:relative}
+        .unlock-card h3{color:#16537e;margin-bottom:8px;font-size:20px}
+        .unlock-card .sub{color:#888;font-size:13px;margin-bottom:20px}
+        .qr-placeholder{width:180px;height:180px;margin:0 auto 16px;background:#f0f0f0;border:3px dashed #ccc;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px;flex-direction:column;gap:6px}
+        .qr-placeholder svg{width:60px;height:60px;opacity:.4}
+        .unlock-card .steps{text-align:left;background:#f0f7ff;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:2;color:#555}
+        .unlock-card .steps span{color:#16537e;font-weight:600}
+        .unlock-card input{width:100%;padding:12px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;text-align:center;margin-bottom:10px;outline:none;transition:.2s}
+        .unlock-card input:focus{border-color:#16537e}
+        .unlock-card .btn-unlock{width:100%;padding:12px;background:linear-gradient(135deg,#16537e,#0f3460);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s}
+        .unlock-card .btn-unlock:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(15,52,96,.4)}
+        .unlock-card .btn-close{position:absolute;top:12px;right:16px;background:none;border:none;font-size:22px;color:#aaa;cursor:pointer}
+        .unlock-card .err{color:#e94560;font-size:12px;margin-top:4px;min-height:18px}
+        .unlock-card .success-msg{display:none;color:#27ae60;font-size:15px;font-weight:600;margin-top:12px}
+        .unlock-card .success-msg.show{display:block}
+
+        .layer-content strong{color:#1b5e20;}
+        .layer-content em{color:#d48806;font-style:normal;font-weight:bold;}
+
+        .key-point{display:inline-block;background:#f0faf0;color:#2e7d32;border-radius:4px;padding:1px 6px;font-size:0.9rem;margin:2px 2px;}
+        .compare-row{display:flex;gap:1rem;margin:0.5rem 0;flex-wrap:wrap;}
+        .compare-box{flex:1;min-width:200px;border-radius:8px;padding:0.8rem 1rem;}
+        .compare-old{background:#f0f7ff;border:1px solid #d6e8fa;}
+        .compare-new{background:#fff8f0;border:1px solid #fae0b0;}
+        .compare-label{font-size:0.8rem;font-weight:bold;margin-bottom:0.3rem;}
+        .compare-old .compare-label{color:#1890ff;}
+        .compare-new .compare-label{color:#d48806;}
+
+        .timeline{position:relative;padding-left:24px;margin:0.5rem 0;}
+        .timeline::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:#ddd;}
+        .timeline-item{position:relative;margin-bottom:0.8rem;padding-left:16px;}
+        .timeline-item::before{content:"";position:absolute;left:-18px;top:6px;width:10px;height:10px;border-radius:50%;background:#2e7d32;border:2px solid #fff;box-shadow:0 0 0 2px #2e7d32;}
+        .timeline-year{font-size:0.82rem;color:#2e7d32;font-weight:bold;}
+        .timeline-text{font-size:0.9rem;color:#444;}
+
+        .country-tag{display:inline-block;background:#e8f5e9;color:#2e7d32;border-radius:10px;padding:1px 8px;font-size:0.78rem;margin-left:0.3rem;border:1px solid #a5d6a7;}
+
+        footer{background:#0f3460;color:#fff;text-align:center;padding:2rem;margin-top:3rem;}
+        footer p{opacity:0.8;font-size:0.9rem;}
+
+        @media(max-width:768px){
+            .nav-list{gap:0.6rem;font-size:0.82rem;}
+            .banner h1{font-size:1.6rem;}
+            .compare-row{flex-direction:column;}
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <div class="logo">传思记</div>
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="communication.html">传播学解密</a></li>
+                <li><a href="china-news.html">中新史解密</a></li>
+                <li><a href="foreign-news.html" class="active">外新史解密</a></li>
+                <li><a href="cross-culture.html">跨文化传播</a></li>
+                <li><a href="exercise.html">刷题中心</a></li>
+                <li><a href="essay.html">论述题框架</a></li>
+                <li><a href="game.html">趣味乐园</a></li>
+            </ul>
+            <div class="nav-right" id="navRight">
+                <a href="auth.html" class="nav-btn btn-login">登录/注册</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="banner">
+        <h1>你以为的常识，其实是一场几百年前的革命</h1>
+        <p>从今天出发，倒追全球新闻业——你现在享有的每一次自由，都有人替你争取过</p>
+        <div class="sub">8个古今对比入口，覆盖外新史核心考点</div>
+    </section>
+
+    <div class="container">
+
+        <!-- Q1 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">1</span>
+                <span class="q-title">没有印刷术的时候，新闻怎么传？</span>
+                <span class="q-tag">印刷革命</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">你手机一响，全球新闻秒到。信息传播速度几乎是零延迟。但在没有印刷术的时代，<em>新闻靠手抄，一条消息从威尼斯传到罗马要好几天</em>。</div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <div class="compare-row">
+                            <div class="compare-box compare-old">
+                                <div class="compare-label">威尼斯手抄新闻 <span class="country-tag">意大利</span></div>
+                                <div>16世纪，威尼斯出现付费新闻信（Notizie Scritte），<strong>手抄、不定期、内容涵盖商贸和重大事件</strong>——最早的商业化新闻传播形式。</div>
+                            </div>
+                            <div class="compare-box compare-new">
+                                <div class="compare-label">古登堡印刷术 <span class="country-tag">德国</span></div>
+                                <div>约1440年代，古登堡发明金属活字印刷术，1455年印刷《古登堡圣经》。<strong>人类传播史上的重大革命</strong>，极大推动知识传播和文艺复兴。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">古登堡印刷术让信息从<em>「一人手抄一人看」变成「一次印刷千人看」</em>——这不是量变，是质变。没有印刷术，就没有报纸；没有报纸，就没有现代新闻业。<strong>一切的起点，就是那个15世纪的金属活字。</strong></div>
+                </div>
+                <div class="layer layer-locked" id="lock1a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁核心史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock1a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实（考点）</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">古登堡=15世纪1440s+金属活字+1455圣经</span></p>
+                        <p><span class="key-point">威尼斯手抄新闻=16世纪+Notizie Scritte+最早商业化新闻</span></p>
+                        <p><span class="key-point">牛津公报=1665+后改伦敦公报+英国第一份定期报纸</span></p>
+                        <p style="margin-top:0.5rem"><strong>易错：</strong>古登堡是15世纪（不是11、13或17世纪）。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock1b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock1b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：印刷术对新闻传播的革命性影响</strong></p>
+                        <p>① 信息生产——从手抄到批量印刷，产能飞跃</p>
+                        <p>② 信息传播——从一对一到一对多，传播范围质变</p>
+                        <p>③ 社会影响——推动文艺复兴、宗教改革、启蒙运动</p>
+                        <p>④ 新闻业起点——没有印刷术就没有近代报刊</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>信息革命、批量生产、知识民主化、文艺复兴推动力</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">2</span>
+                <span class="q-title">「言论自由」是真的自由吗？</span>
+                <span class="q-tag">批判视角</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">你在社交媒体上吐槽政策、批评官员——觉得这就是「言论自由」。但<em>能骂总统≠真自由</em>。真正的问题不是「能不能说」，而是「谁在听、谁有话筒、谁的话算数」——这才是新闻自由史要回答的核心。</div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <div class="timeline">
+                            <div class="timeline-item"><span class="timeline-year">1644 <span class="country-tag">英国</span></span><span class="timeline-text"><strong>弥尔顿《论出版自由》</strong>——反对出版许可制度，提出「思想的自由市场」：<em>真理和谬误自由竞争，真理最终会赢</em>。西方新闻自由的思想基石。</span></div>
+                            <div class="timeline-item"><span class="timeline-year">1791 <span class="country-tag">美国</span></span><span class="timeline-text"><strong>宪法第一修正案</strong>——「国会不得制定法律……剥夺言论自由或出版自由。」<em>世界上最著名的新闻自由保障条款</em>，从思想变成了法律。</span></div>
+                            <div class="timeline-item"><span class="timeline-year">1859 <span class="country-tag">英国</span></span><span class="timeline-text"><strong>密尔《论自由》</strong>——提出「伤害原则」：<em>只有当言论直接伤害他人时才能限制</em>。压制不同意见比允许错误意见危害更大。</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">从弥尔顿的<em>「思想自由市场」</em>到第一修正案的<em>「法律保障」</em>，新闻自由从哲学理念变成了制度现实。杰斐逊说得最狠：<strong>「宁要没有政府的报纸，不要没有报纸的政府。」</strong></div>
+                </div>
+                <div class="layer layer-locked" id="lock2a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁核心史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock2a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实（考点）</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">弥尔顿=1644+英国内战时期+思想自由市场+反对事前检查</span></p>
+                        <p><span class="key-point">第一修正案=1791（不是1776独立宣言或1787宪法！）+言论出版自由法律化</span></p>
+                        <p><span class="key-point">密尔=1859+伤害原则+压制言论比错误更危险</span></p>
+                        <p><span class="key-point">杰斐逊=宁要报纸不要政府+新闻自由是民主基础</span></p>
+                        <p style="margin-top:0.5rem"><strong>弥尔顿vs密尔：</strong>弥尔顿基于宗教信仰（真理自我修正），密尔基于功利主义（最大多数人的幸福）。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock2b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock2b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：西方新闻自由理论的演变</strong></p>
+                        <p>① 弥尔顿——哲学奠基（思想自由市场）</p>
+                        <p>② 第一修正案——法律保障（言论出版自由入宪）</p>
+                        <p>③ 密尔——理论深化（伤害原则、功利主义辩护）</p>
+                        <p>④ 当代挑战——后真相时代、算法推荐对新闻自由的新威胁</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>思想自由市场、出版许可制、伤害原则、法律保障、制度现实</p>
+                    </div>
+                </div>
+                <div class="layer layer-turn" style="background:#fff0f0;border-left:4px solid #e94560;">
+                    <div class="layer-label" style="background:#fce4e4;color:#c0392b;">🔍 批判视角：骂完然后呢？</div>
+                    <div class="layer-content">
+                        <p>用<strong>传媒政治经济学</strong>来看这件事，结论没那么浪漫。</p>
+                        <p><strong>骂总统是安全阀，不是权力。</strong>给你一个发泄渠道，让你觉得自己有力量——但选来选去，候选人就那么几个，背后都是资本在选。你骂完了，人家照样当总统，照样侵害底层利益。特朗普也可以骂不支持他的选民是「狗屎」，一切照旧。</p>
+                        <p>用赵月枝（清华教授、加拿大皇家学会院士、ICA终身学术成就奖）的话说：<strong>「传播制度从来不只是关于"能不能说"，而是关于谁拥有媒介、谁的利益被代表。」</strong>在一个媒介高度垄断的社会里，言论自由的表面喧嚣恰恰掩盖了真正的权力不对等。</p>
+                        <p style="margin-top:0.5rem"><strong>核心概念：</strong>安全阀理论 | 媒介商品化 | 资本与媒介权力 | 国际传播秩序不平等 | 传媒政治经济学派（斯迈兹、莫斯可、默多克、戈尔丁、赵月枝）</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">3</span>
+                <span class="q-title">1美分怎么改变了整个新闻业？</span>
+                <span class="q-tag">便士报运动</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">你打开手机看新闻——免费的，想看多少看多少。但你知道吗？<em>在1833年之前，报纸卖6美分一份，只有有钱人才买得起</em>。一个叫本杰明·戴伊的人把它砍到1美分，从此改变了新闻业的命运。</div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <div class="compare-row">
+                            <div class="compare-box compare-old">
+                                <div class="compare-label">政党报纸时代</div>
+                                <div>报纸6美分，内容是政治主张和精英观点——<strong>只有有钱人看得起，只有政客关心</strong>。报纸是政治工具，不是大众读物。</div>
+                            </div>
+                            <div class="compare-box compare-new">
+                                <div class="compare-label">便士报时代 <span class="country-tag">美国</span></div>
+                                <div>1833年《纽约太阳报》1美分！内容转向<em>社会新闻、犯罪故事、人情冷暖</em>——普通人看得起、看得懂、想看。<strong>报纸从精英读物变成了大众消费品。</strong></div>
+                            </div>
+                        </div>
+                        <p style="margin-top:0.8rem">其他代表：《纽约先驱报》（1835贝内特）、《纽约论坛报》（1841格里利）。</p>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">1美分不只是降价——它<em>改变了报纸的盈利模式</em>：从靠订阅费变成靠广告费。<strong>报纸开始追求销量→追求眼球→追求刺激</strong>——这条路线走到极端，就是黄色新闻。</div>
+                </div>
+                <div class="layer layer-locked" id="lock3a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁核心史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock3a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实（考点）</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">太阳报=1833+本杰明·戴伊+1美分+便士报运动标志</span></p>
+                        <p><span class="key-point">便士报核心变革=6美分→1美分+政党报→商业报+精英→大众</span></p>
+                        <p><span class="key-point">先驱报=1835贝内特+论坛报=1841格里利</span></p>
+                        <p style="margin-top:0.5rem"><strong>逻辑链：</strong>降价→发行量↑→广告收入↑→追求眼球→黄色新闻→反制出客观报道</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock3b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock3b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：便士报运动的历史意义</strong></p>
+                        <p>① 商业模式创新——从订阅费到广告费，奠定现代报业经济基础</p>
+                        <p>② 受众革命——从精英到大众，新闻真正走向普通人</p>
+                        <p>③ 内容变革——从政治论战到社会新闻，关注普通人关心的事</p>
+                        <p>④ 双面影响——推动大众化但也催生了黄色新闻</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>大众化、商业化、政党报→商业报、广告盈利模式</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">4</span>
+                <span class="q-title">今天的标题党，100年前就有了？</span>
+                <span class="q-tag">黄色新闻</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">你看到「震惊！」「反转了！」这样的标题——这是今天的标题党。但<em>100多年前，美国报纸的标题比这还夸张</em>，而且它们有一个专门的名字——「黄色新闻」。</div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <div class="timeline">
+                            <div class="timeline-item"><span class="timeline-year">19世纪末 <span class="country-tag">美国</span></span><span class="timeline-text"><strong>黄色新闻</strong>——普利策《纽约世界报》vs赫斯特《纽约新闻报》激烈竞争。得名于双方争夺漫画家奥特考尔特的<em>「黄孩子」</em>漫画专栏。特点：煽情夸张、猎奇低俗、追求销量。</span></div>
+                            <div class="timeline-item"><span class="timeline-year">20世纪初</span><span class="timeline-text"><strong>客观报道运动</strong>——作为黄色新闻的反动而兴起。核心原则：<em>5W1H、中立立场、事实与意见分离、多信源核实</em>。《纽约时报》成为典范。</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">黄色新闻走到极端后，引发了<strong>反制力量——客观报道运动</strong>。这是新闻史上的经典模式：<em>极端→反制→新平衡</em>。今天的历史标题党 vs 事实核查，不过是这个循环的最新一轮。</div>
+                </div>
+                <div class="layer layer-locked" id="lock4a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁核心史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock4a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实（考点）</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">黄色新闻=普利策vs赫斯特+争黄孩子漫画+煽情夸张</span></p>
+                        <p><span class="key-point">客观报道=5W1H+事实与意见分离+多信源核实+纽约时报</span></p>
+                        <p><span class="key-point">普利策奖=1917首次颁奖+美国新闻界最高荣誉+哥大管理</span></p>
+                        <p style="margin-top:0.5rem"><strong>辩证：</strong>普利策既是黄色新闻推手，又创立了新闻界最高奖——人的复杂性。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock4b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock4b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：从黄色新闻到客观报道的演变</strong></p>
+                        <p>① 黄色新闻的成因——便士报追求销量+报业竞争白热化</p>
+                        <p>② 黄色新闻的特征——煽情、夸张、失实</p>
+                        <p>③ 客观报道的反制——5W1H、事实与意见分离</p>
+                        <p>④ 当代映射——标题党vs事实核查，历史在重演</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>煽情主义、客观性原则、事实与意见分离、5W1H、商业竞争驱动</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">5</span>
+                <span class="q-title">两个记者怎么扳倒了总统？</span>
+                <span class="q-tag">调查报道</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">你看到一条调查报道揭露了腐败、丑闻——觉得这是媒体该干的事。但<em>调查报道这个传统，是从两个年轻记者扳倒一位总统开始的</em>。在那之前，没有人相信记者有这个力量。</div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <div class="compare-row">
+                            <div class="compare-box compare-old">
+                                <div class="compare-label">扒粪运动（20世纪初）<span class="country-tag">美国</span></div>
+                                <div>林肯·斯蒂芬斯、艾达·塔贝尔——记者揭露社会腐败，推动改革立法。<strong>调查性新闻传统的先驱</strong>。</div>
+                            </div>
+                            <div class="compare-box compare-new">
+                                <div class="compare-label">水门事件（1972）<span class="country-tag">美国</span></div>
+                                <div>《华盛顿邮报》记者伍德沃德和伯恩斯坦，持续调查尼克松政府丑闻——<strong>导致尼克松辞职，调查报道的巅峰之作</strong>。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">水门事件证明了一件事：<em>新闻不是权力的附庸，而是权力的监督者</em>。从此，<strong>调查报道成为新闻专业主义的核心标志</strong>——不是报道发生了什么，而是揭露别人不想让你知道的事。</div>
+                </div>
+                <div class="layer layer-locked" id="lock5a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁核心史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock5a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实（考点）</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">水门事件=1972+华盛顿邮报+伍德沃德&伯恩斯坦+尼克松辞职</span></p>
+                        <p><span class="key-point">扒粪运动=20世纪初+进步主义时期+调查报道先驱</span></p>
+                        <p><span class="key-point">普利策奖=1917首颁+调查报道最高荣誉</span></p>
+                        <p><span class="key-point">纽约时报=1851+「刊登一切适合刊登的新闻」+客观报道标杆</span></p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock5b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock5b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：调查报道的历史传统与当代意义</strong></p>
+                        <p>① 扒粪运动——社会改革的催化剂</p>
+                        <p>② 水门事件——调查报道的巅峰，证明新闻监督权力</p>
+                        <p>③ 新闻专业主义——客观性、独立性、服务公共利益</p>
+                        <p>④ 当代挑战——流量经济、算法推荐正在削弱调查报道的生存空间</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>第四权力、新闻监督、调查报道、新闻专业主义、公共利益</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">6</span>
+                <span class="q-title">BBC凭什么是「公共广播」？</span>
+                <span class="q-tag">广播体制</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">你看到广告满天飞的视频平台、充斥商业气息的电视节目——有没有想过：<em>有没有一种媒体，主体收入不靠广告、不靠政府拨款，还能保持相对独立？</em>BBC就是典型。</div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <div class="compare-row">
+                            <div class="compare-box compare-old">
+                                <div class="compare-label">公共广播制 <span class="country-tag">英国</span></div>
+                                <div><strong>BBC</strong>（1927）——以皇家特许状为基础，主体经费来自<em>电视执照费</em>（观众每年缴的牌照费），受Ofcom监管但不被政府直接控制，定位公共服务。注意：BBC Studios有商业节目输出和海外发行收入，主体公共台BBC One/Two新闻节目确实不卖广告。</div>
+                            </div>
+                            <div class="compare-box compare-new">
+                                <div class="compare-label">商业广播制 <span class="country-tag">美国</span></div>
+                                <div>NBC（1926）、CBS（1927）、ABC（1943分拆）——靠广告赚钱，<em>收视率决定一切</em>。CNN（1980）开创24小时新闻频道，海湾战争一战成名。</div>
+                            </div>
+                        </div>
+                        <p style="margin-top:0.8rem">还有日本<strong>NHK</strong>（1926）——收视费模式，亚洲最早公共广播。</p>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">公共制vs商业制，本质是<em>「媒体为谁服务」</em>的问题——为公众利益，还是为广告商？<strong>这道选择题，100年前就摆在了人类面前，至今没有完美答案。</strong>BBC模式在数字时代也面临挑战：流媒体冲击下执照费模式能否持续？</div>
+                </div>
+                <div class="layer layer-locked" id="lock6a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁核心史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock6a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实（考点）</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">BBC=1927+公共广播制+执照费+Ofcom监管+不直接受政府控制+商业子公司有海外发行</span></p>
+                        <p><span class="key-point">美国三大网=NBC1926+CBS1927+ABC1943+商业广播制</span></p>
+                        <p><span class="key-point">CNN=1980+泰德·特纳+24小时新闻+海湾战争成名</span></p>
+                        <p><span class="key-point">NHK=1926+收视费+亚洲最早公共广播</span></p>
+                        <p style="margin-top:0.5rem"><strong>核心对比：</strong>公共制=执照费+独立+公共服务 vs 商业制=广告费+竞争+收视率导向</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock6b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock6b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：公共广播制vs商业广播制</strong></p>
+                        <p>① 经费来源——执照费vs广告费</p>
+                        <p>② 编辑独立性——公共服务导向vs收视率为王</p>
+                        <p>③ 内容倾向——教育文化并重vs娱乐至上</p>
+                        <p>④ 优劣对比——公共制质量高但收费争议大，商业制效率高但内容庸俗化风险</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>公共性、独立性、执照费、收视率导向、公共服务</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">7</span>
+                <span class="q-title">你以为的爱好，其实是被设计好的？</span>
+                <span class="q-tag">媒介批判</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">你刷短视频停不下来，买的全是直播间推荐的东西——你觉得是自己喜欢，但有没有可能，<em>你的「喜欢」从一开始就被设计好了？</em>70年前，就有人看穿了这件事。</div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <div class="compare-row">
+                            <div class="compare-box compare-old">
+                                <div class="compare-label">法兰克福学派 <span class="country-tag">德国</span></div>
+                                <div>阿多诺、霍克海默——提出<strong>「文化工业」</strong>：大众文化不是大众自发创造的，而是<em>工业体系批量生产、灌输给大众的</em>。你以为的爱好，其实是被设计的。</div>
+                            </div>
+                            <div class="compare-box compare-new">
+                                <div class="compare-label">伯明翰学派 <span class="country-tag">英国</span></div>
+                                <div>斯图亚特·霍尔——<strong>受众不是被动的消费者</strong>，而是积极的意义生产者。<em>大众文化有抵抗和解放的潜力</em>。比法兰克福更乐观。</div>
+                            </div>
+                        </div>
+                        <p style="margin-top:0.8rem">还有<strong>波兹曼《娱乐至死》</strong>（1985）——电视把一切公共事务变成娱乐；<strong>哈贝马斯「公共领域」</strong>（1962）——商业化和大众传媒导致公共讨论空间质量下降。</p>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">法兰克福学派看到的是<em>「被控制」</em>，伯明翰学派看到的是<em>「能抵抗」</em>——两个视角加在一起，才构成对大众文化的完整理解。<strong>你既是被设计的，也是能反抗的——关键是你有没有意识到自己在被设计。</strong></div>
+                </div>
+                <div class="layer layer-locked" id="lock7a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁核心史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock7a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实（考点）</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">法兰克福学派=文化工业+阿多诺霍克海默马尔库塞+悲观</span></p>
+                        <p><span class="key-point">伯明翰学派=霍尔+受众主动+文化研究+乐观</span></p>
+                        <p><span class="key-point">娱乐至死=波兹曼1985+电视把严肃话题娱乐化+不是麦克卢汉！</span></p>
+                        <p><span class="key-point">公共领域=哈贝马斯1962+法兰克福学派+商业化导致质量下降</span></p>
+                        <p style="margin-top:0.5rem"><strong>核心对比：</strong>法兰克福（悲观/被控制）vs伯明翰（乐观/能抵抗）</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock7b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock7b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：媒介批判理论的两种视角</strong></p>
+                        <p>① 法兰克福——文化工业批判：大众被控制、被灌输</p>
+                        <p>② 伯明翰——文化研究：受众有能动性，能创造意义</p>
+                        <p>③ 娱乐至死——媒介形态批判：电视改变了公共话语的性质</p>
+                        <p>④ 公共领域——结构批判：商业化侵蚀公共讨论空间</p>
+                        <p>⑤ 辩证综合——既是被控制的，也是能抵抗的</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>文化工业、受众能动性、公共领域、媒介形态、意识形态控制</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">8</span>
+                <span class="q-title">全世界看同一套新闻，谁定的？</span>
+                <span class="q-tag">全球传播</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">你打开新闻App，看到的国际新闻，大多数来自美联、路透、法新这三大通讯社——<em>全世界看到的「国际新闻」，其实是几家机构替你选好的</em>。你有没有想过，是谁给了它们这个权力？</div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <div class="timeline">
+                            <div class="timeline-item"><span class="timeline-year">1835 <span class="country-tag">法国</span></span><span class="timeline-text"><strong>哈瓦斯通讯社</strong>——查理·哈瓦斯在巴黎创办，<em>世界上最早的通讯社</em>，法新社的前身。</span></div>
+                            <div class="timeline-item"><span class="timeline-year">19世纪</span><span class="timeline-text"><strong>西方三大通讯社</strong>——美联（AP/1846）、路透（Reuters/英国）、法新（AFP/法国）<em>垄断全球新闻议程设置</em>，发展中国家只能看西方选的新闻。</span></div>
+                            <div class="timeline-item"><span class="timeline-year">20世纪70年代</span><span class="timeline-text"><strong>国际传播新秩序NWICO</strong>——发展中国家不满西方垄断，UNESCO推动建立平等传播秩序。美英退出UNESCO以示抗议。</span></div>
+                            <div class="timeline-item"><span class="timeline-year">20世纪中</span><span class="timeline-text"><strong>传媒政治经济学派崛起</strong>——以斯迈兹（Dallas Smythe）、莫斯可（Vincent Mosco）为代表，不从「新闻自由」而从<em>资本、所有权、权力结构</em>解释为什么西方媒体能主导全球。赵月枝将这一范式引入中国传播研究。</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">NWICO虽然没能彻底改变格局，但它让全世界意识到了一个问题：<em>新闻自由不只是「能不能说」，还有「谁拥有媒介、谁替你选」</em>。传媒政治经济学派告诉我们：<strong>西方媒体的全球影响力，根源不在「新闻自由」四个字，而在资本、技术和所有权的垄断。</strong>用赵月枝的话说——传播制度从来不只是关于言论自由，更是关于媒介所有权和阶级利益。</div>
+                </div>
+                <div class="layer layer-locked" id="lock8a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁核心史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock8a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实（考点）</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">三大通讯社=美联AP+路透Reuters+法新AFP+垄断全球议程</span></p>
+                        <p><span class="key-point">哈瓦斯=1835+巴黎+世界最早通讯社+法新社前身</span></p>
+                        <p><span class="key-point">NWICO=20世纪70年代+UNESCO+打破信息单向流动+美英退出</span></p>
+                        <p><span class="key-point">传媒政治经济学派=斯迈兹（受众商品论）+莫斯可（传播政治经济学）+默多克/戈尔丁（英国学派）+赵月枝（中国传播政治经济学）</span></p>
+                        <p><span class="key-point">核心观点：媒介是政治经济制度的一部分，资本和国家权力塑造媒介内容和分配。西方媒体的全球影响力本质上是资本和所有权的垄断，而非抽象的"新闻自由"。</span></p>
+                        <p><span class="key-point">列宁真理报=1912+布尔什维克→苏共中央机关报</span></p>
+                        <p style="margin-top:0.5rem"><strong>记忆口诀：</strong>传媒政治经济学「所有权决定话语」——谁拥有媒介，谁决定你看到什么。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock8b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock8b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：全球传播秩序的演变——传媒政治经济学视角</strong></p>
+                        <p>① 通讯社垄断——三大通讯社主导全球新闻议程（所有权集中）</p>
+                        <p>② 信息单向流动——从西方到发展中国家，不是技术问题，是资本结构问题（媒介商品化理论）</p>
+                        <p>③ NWICO抗争——发展中国家争取平等话语权（国际传播秩序不平等）</p>
+                        <p>④ 当代延续——算法推荐不等于中立，TikTok被围堵背后是媒介主权的争夺（赵月枝：全球话语权研究）</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>传媒政治经济学、媒介所有权、资本垄断、信息单向流动、话语权、传播秩序、受众商品论</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题9：法国/德国/日本 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">9</span>
+                <span class="q-title">世界上第一份「新闻自由」，是谁先拿到的？</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">
+                        <p>今天很多国家都把「新闻自由」写进了法律。但新闻自由不是天上掉下来的——法国人在大革命中用鲜血换来，德国人在战后重建中艰难争取，日本人在占领下被迫接受。每个国家的路径都不同。</p>
+                    </div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <p>法国大革命前，出版受严格审查。1789年《人权宣言》第11条首次宣告言论自由——但此后反复震荡，直到1881年《新闻法》才真正确立新闻自由。德国长期分裂，马克思1848年创办《新莱茵报》又被查封。日本明治维新后报刊兴起，但军国主义时期媒体沦为宣传工具。</p>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">
+                        <p>法国：1789年大革命→《人权宣言》第11条→反复震荡→1881年《新闻法》最终确立新闻自由。<br>德国：1848年革命→《新莱茵报》短暂出版→二战后基本法第5条确立新闻自由。<br>日本：明治维新→报纸兴起→军国主义压制→战后美军占领下确立新闻自由。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock9a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock9a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">法国《人权宣言》第11条（1789）</span>——自由传达思想和意见是人类最宝贵的权利</p>
+                        <p><span class="key-point">法国1881年《新闻法》</span>——世界上最早的新闻自由法之一，标志着法国新闻自由最终确立</p>
+                        <p><span class="key-point">马克思与《新莱茵报》（1848-1849）</span>——马克思主编的革命民主派报纸，利用报纸进行革命宣传</p>
+                        <p><span class="key-point">德国基本法第5条（1949）</span>——战后德国确立言论与出版自由</p>
+                        <p><span class="key-point">日本读卖新闻（1874）、朝日新闻（1879）</span>——日本近代报刊的代表</p>
+                        <p style="margin-top:0.5rem"><strong>易错：</strong>《人权宣言》是法国不是美国；1881年《新闻法》是法国不是英国；《新莱茵报》是马克思主编不是恩格斯。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock9b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock9b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：各国新闻自由的确立路径比较</strong></p>
+                        <p>① 英国：渐进式——从特许制到知识税废除到BBC公共模式</p>
+                        <p>② 法国：革命式——大革命爆发→宣言确立→反复震荡→法律巩固</p>
+                        <p>③ 德国：断裂式——马克思抗争→纳粹毁灭→战后重建</p>
+                        <p>④ 日本：外力式——明治维新→军国压制→占领改造</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>人权宣言、新闻自由法、新莱茵报、基本法第5条、路径比较</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题10：英国新闻史补充 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">10</span>
+                <span class="q-title">英国人怎么从「国王说了算」变成「报纸说了算」？</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">
+                        <p>今天的英国，媒体是监督政府的重要力量。BBC全球知名，《泰晤士报》影响深远，路透社遍布全球。但这些不是从来就有的——英国新闻自由走了一条最漫长的路。</p>
+                    </div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <p>都铎王朝时期，英国实行严格的出版管制——<strong>星法院</strong>（Star Chamber）审判未经许可的出版者。随后实行<strong>特许制</strong>和<strong>知识税</strong>（印花税、广告税、纸张税），通过经济手段压制报刊自由。</p>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">
+                        <p><strong>弥尔顿《论出版自由》（1644）</strong>——第一次系统论证言论自由，提出「思想的自由市场」理念。<br><strong>约翰·威克斯案（1760s）</strong>——争取报道议会辩论的权利，推动新闻自由。<br><strong>知识税废除（1850s-1861）</strong>——印花税逐步废除，廉价报刊兴起。<br><strong>《泰晤士报》</strong>——从1785年创刊到成为世界最有影响力的报纸之一。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock10a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock10a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">星法院（Star Chamber）</span>——都铎王朝时期压制出版自由的高等法院，对未经许可的出版者施以酷刑</p>
+                        <p><span class="key-point">特许制</span>——王室授予特定出版商出版特权，限制新闻自由</p>
+                        <p><span class="key-point">知识税</span>——包括印花税、广告税、纸张税，通过经济手段限制报刊发展</p>
+                        <p><span class="key-point">弥尔顿《论出版自由》（1644）</span>——提出「思想的自由市场」和「自我修正」理念</p>
+                        <p><span class="key-point">《泰晤士报》（1785创刊）</span>——英国最具影响力的报纸，沃尔特一世创办</p>
+                        <p><span class="key-point">路透社（1851）</span>——朱利叶斯·路透创办，从信鸽通讯到全球通讯社</p>
+                        <p style="margin-top:0.5rem"><strong>易错：</strong>星法院是英国不是法国；知识税是经济管制不是行政管制；弥尔顿《论出版自由》是1644年不是1642年。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock10b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock10b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：英国新闻自由的确立历程</strong></p>
+                        <p>① 特许制时期——王室控制出版，星法院审判异见</p>
+                        <p>② 知识税时期——经济手段压制报刊，弥尔顿呼吁自由</p>
+                        <p>③ 威克斯案推动——争取报道权，议会向新闻开放</p>
+                        <p>④ 知识税废除——廉价报刊兴起，新闻自由最终确立</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>星法院、特许制、知识税、论出版自由、思想自由市场、威克斯案</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题11：通讯社体系 -->
+        <div class="q-item">
+            <div class="q-header" onclick="toggle(this)">
+                <span class="q-num">11</span>
+                <span class="q-title">全世界看同一条新闻，是谁在背后分发？</span>
+                <span class="q-arrow">▼</span>
+            </div>
+            <div class="q-body">
+                <div class="layer layer-today">
+                    <div class="layer-label">🏠 今天</div>
+                    <div class="layer-content">
+                        <p>你看到的国际新闻，90%来自少数几个通讯社——美联、路透、法新。全世界的媒体都在用同一套稿件，只是改了改标题。新闻的全球化，其实是新闻来源的寡头化。</p>
+                    </div>
+                </div>
+                <div class="layer layer-past">
+                    <div class="layer-label">📜 过去</div>
+                    <div class="layer-content">
+                        <p>19世纪，三个欧洲通讯社几乎瓜分了全球新闻市场——<strong>哈瓦斯社</strong>（法国）、<strong>路透社</strong>（英国）、<strong>沃尔夫社</strong>（德国）。1870年，三方签订<strong>三社四边协定</strong>，把全世界划分了势力范围。</p>
+                    </div>
+                </div>
+                <div class="layer layer-turn">
+                    <div class="layer-label">⚡ 转折</div>
+                    <div class="layer-content">
+                        <p>三社四边协定的垄断被两次世界大战打破。二战后，<strong>美联社</strong>崛起取代沃尔夫社。1947年哈钦斯委员会提出<strong>社会责任论</strong>，要求新闻媒介对公共利益负责。<strong>四种报刊理论</strong>成为分析全球传播制度的基本框架。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock11a">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁史实</span>
+                        <button class="unlock-btn" onclick="unlock('lock11a',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">📖 史实</div>
+                    <div class="layer-content">
+                        <p><span class="key-point">哈瓦斯社（1835，巴黎）</span>——世界上最早的通讯社，查理·哈瓦斯创办</p>
+                        <p><span class="key-point">路透社（1851，伦敦）</span>——朱利叶斯·路透创办，以快速准确的金融新闻起家</p>
+                        <p><span class="key-point">沃尔夫社（1849，柏林）</span>——贝纳德·沃尔夫创办，代表德国利益</p>
+                        <p><span class="key-point">美联社（1848，纽约）</span>——由纽约六家报纸联合创办，后发展为全球最大通讯社</p>
+                        <p><span class="key-point">三社四边协定（1870）</span>——哈瓦斯、路透、沃尔夫瓜分全球新闻市场的协议，后美联加入成「四边」</p>
+                        <p><span class="key-point">四种报刊理论</span>——集权主义、自由主义、社会责任、苏维埃共产主义</p>
+                        <p><span class="key-point">社会责任论（1947）</span>——哈钦斯委员会报告，对自由主义理论的修正</p>
+                        <p style="margin-top:0.5rem"><strong>易错：</strong>最早的通讯社是哈瓦斯不是路透；三社四边是1870年不是1947年；美联社是报纸联合创办不是个人创办。</p>
+                    </div>
+                </div>
+                <div class="layer layer-locked" id="lock11b" style="margin-top:1rem;">
+                    <div class="lock-overlay">
+                        <span class="lock-icon">🔒</span>
+                        <span class="lock-text">解锁答题武器</span>
+                        <button class="unlock-btn" onclick="unlock('lock11b',event)">点击解锁</button>
+                    </div>
+                    <div class="layer-label">🎯 答题武器</div>
+                    <div class="layer-content">
+                        <p><strong>论述题框架：通讯社体系的演变与全球传播秩序</strong></p>
+                        <p>① 垄断形成——三社四边协定瓜分全球新闻市场</p>
+                        <p>② 格局打破——两次世界大战削弱欧洲通讯社，美联社崛起</p>
+                        <p>③ 制度反思——四种报刊理论揭示传播制度与政治制度的对应</p>
+                        <p>④ 秩序重建——发展中国家争取信息主权，推动NWICO</p>
+                        <p style="margin-top:0.5rem"><strong>踩分词：</strong>三社四边、通讯社垄断、信息主权、NWICO、四种报刊理论、社会责任论</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>传思记 · 从今天出发，倒追全球 | 外新史11个古今对比入口</p>
+    </footer>
+
+    <script>
+        function toggle(el){
+            var body=el.nextElementSibling;
+            var arrow=el.querySelector('.q-arrow');
+            if(body.classList.contains('open')){
+                body.classList.remove('open');
+                arrow.style.transform='rotate(0deg)';
+            }else{
+                body.classList.add('open');
+                arrow.style.transform='rotate(180deg)';
+            }
+        }
+        var UNLOCK_KEY = 'CHUANSIJI2024';
+        var currentUnlockId = null;
+        function unlock(id,e){
+            e.stopPropagation();
+            if(localStorage.getItem('chuansiji_unlocked') === 'true'){
+                var el=document.getElementById(id);
+                var overlay=el.querySelector('.lock-overlay');
+                var content=el.querySelector('.layer-content');
+                if(overlay.style.display==='none'){
+                    overlay.style.display='flex';
+                    content.style.filter='blur(5px)';
+                }else{
+                    overlay.style.display='none';
+                    content.style.filter='none';
+                }
+                return;
+            }
+            currentUnlockId = id;
+            document.getElementById('unlockModal').classList.add('show');
+        }
+        function verifyUnlockCode(){
+            var code = document.getElementById('unlockInput').value.trim();
+            var err = document.getElementById('unlockErr');
+            if(code.toUpperCase() === UNLOCK_KEY){
+                err.textContent = '';
+                localStorage.setItem('chuansiji_unlocked','true');
+                document.getElementById('unlockSuccess').classList.add('show');
+                document.getElementById('unlockInput').style.display = 'none';
+                document.querySelector('.btn-unlock').style.display = 'none';
+                setTimeout(function(){
+                    document.getElementById('unlockModal').classList.remove('show');
+                    document.getElementById('unlockSuccess').classList.remove('show');
+                    document.getElementById('unlockInput').style.display = '';
+                    document.querySelector('.btn-unlock').style.display = '';
+                }, 1500);
+            } else {
+                err.textContent = '解锁码错误，请检查后重试';
+            }
+        }
+        function closeUnlockModal(){
+            document.getElementById('unlockModal').classList.remove('show');
+            currentUnlockId = null;
+        }
+        document.addEventListener('click',function(e){
+            if(e.target.id === 'unlockModal') closeUnlockModal();
+        });
+    </script>
+
+<script>
+var SESSION_KEY='chuansiji_session';
+var USERS_KEY='chuansiji_users';
+function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))}catch(e){return null}}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function updateNav(){
+    var s=getSession();
+    var nav=document.getElementById('navRight');
+    if(!nav)return;
+    if(s){
+        var users=getUsers();
+        var u=users[s.username]||{level:1};
+        nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span style="color:#f5a623;font-size:12px">Lv.'+u.level+'</span><a href="profile.html" class="btn-profile">个人中心</a><button class="btn-logout nav-btn" onclick="doLogout()">退出</button></div>';
+    } else {
+        nav.innerHTML='<a href="auth.html" class="nav-btn btn-login">登录/注册</a>';
+    }
+}
+function doLogout(){
+    localStorage.removeItem(SESSION_KEY);
+    updateNav();
+    location.reload();
+}
+updateNav();
+</script>
+
+<!-- 解锁弹窗 -->
+<div class="unlock-modal" id="unlockModal">
+    <div class="unlock-card">
+        <button class="btn-close" onclick="closeUnlockModal()">×</button>
+        <h3>🔓 解锁全部核心内容</h3>
+        <p class="sub">扫码关注，获取永久解锁码</p>
+        <div class="qr-placeholder">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/></svg>
+            <span>此处放微信二维码</span>
+        </div>
+        <div class="steps">
+            <span>①</span> 微信扫码关注公众号「传思记」<br>
+            <span>②</span> 回复关键词 <strong>「解锁」</strong> 获取解锁码<br>
+            <span>③</span> 在下方输入解锁码即可永久解锁
+        </div>
+        <input type="text" id="unlockInput" placeholder="请输入解锁码" autocomplete="off">
+        <button class="btn-unlock" onclick="verifyUnlockCode()">验证解锁</button>
+        <div class="err" id="unlockErr"></div>
+        <div class="success-msg" id="unlockSuccess">✅ 解锁成功！享受完整内容</div>
+    </div>
+</div>
+
+</body>
+</html>

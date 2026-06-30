@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/app.js"></script>
+    <title>传思记 - 新闻传播理论记忆平台</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif;}
+        body{background-color:#f5f7fa;color:#333;line-height:1.6;}
+
+        /* 导航栏 */
+        header{background:#0f3460;padding:1rem 5%;position:sticky;top:0;z-index:99;}
+        .nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+        .logo{color:#fff;font-size:1.5rem;font-weight:bold;}
+        .nav-list{display:flex;gap:2rem;list-style:none;}
+        .nav-list a{color:#eee;text-decoration:none;font-size:1rem;transition:0.3s;}
+        .nav-list a:hover{color:#4fc3f7;}
+        .nav-right{display:flex;align-items:center;gap:12px}
+        .nav-btn{padding:6px 16px;border-radius:8px;font-size:14px;cursor:pointer;border:none;font-weight:600;transition:.2s;text-decoration:none}
+        .btn-login{background:#4fc3f7;color:#0f3460}
+        .btn-login:hover{background:#81d4fa}
+        .nav-user{color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+        .btn-logout{background:transparent;color:#ccc;border:1px solid #666;font-size:12px;padding:4px 10px}
+        .btn-logout:hover{color:#e94560;border-color:#e94560}
+        .btn-profile{color:#4fc3f7;font-size:12px}
+        .btn-profile:hover{text-decoration:underline}
+
+        /* 横幅 */
+        .banner{background:linear-gradient(135deg,#16537e,#0f3460);color:#fff;text-align:center;padding:4rem 2%;}
+        .banner h1{font-size:2.5rem;margin-bottom:1rem;}
+        .banner p{font-size:1.1rem;opacity:0.9;}
+
+        /* 课程卡片区 */
+        .container{max-width:1200px;margin:3rem auto;padding:0 5%;}
+        .title{text-align:center;font-size:1.8rem;color:#0f3460;margin-bottom:2rem;position:relative;}
+        .title::after{content:"";display:block;width:60px;height:3px;background:#e94560;margin:12px auto 0;border-radius:2px;}
+        .card-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;align-items:stretch;}
+        .card{background:#fff;padding:2rem;border-radius:12px;box-shadow:0 2px 15px rgba(0,0,0,0.1);transition:0.3s;cursor:pointer;border-top:4px solid #0f3460;min-height:220px;display:flex;flex-direction:column;justify-content:flex-start;}
+        .card:nth-child(1){border-color:#0f3460}
+        .card:nth-child(2){border-color:#e94560}
+        .card:nth-child(3){border-color:#f5a623}
+        .card:nth-child(4){border-color:#4fc3f7}
+        .card:hover{transform:translateY(-8px);box-shadow:0 8px 25px rgba(15,52,96,0.15);}
+        .card h3{color:#0f3460;margin-bottom:1rem;}
+        .card p{color:#666;}
+
+        /* 功能入口 */
+        .func-wrap{margin:4rem 0;}
+        .func-card{background:#e8f4f8;border-radius:12px;padding:2rem;text-align:center;}
+
+        /* 页脚 */
+        footer{background:#0f3460;color:#fff;text-align:center;padding:2rem;margin-top:3rem;}
+
+        /* 适配手机 */
+        @media(max-width:1100px){.card-wrap{grid-template-columns:repeat(3,1fr)}.positioning{grid-template-columns:repeat(3,1fr)}}
+        @media(max-width:800px){.card-wrap{grid-template-columns:repeat(2,1fr)}.positioning{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:500px){.card-wrap{grid-template-columns:1fr}.positioning{grid-template-columns:1fr}}
+        @media (max-width:768px){
+            .nav-list{gap:1rem;}
+            .banner h1{font-size:1.8rem;}
+        }
+
+        /* 差异化定位 */
+        .positioning{max-width:1200px;margin:0 auto;padding:2rem 5%;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;align-items:stretch;}
+        .pos-item{background:#fff;border-radius:12px;padding:1.8rem 1.5rem;text-align:center;box-shadow:0 2px 12px rgba(15,52,96,0.08);border-top:4px solid #0f3460;transition:0.3s;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
+        .pos-item:nth-child(2){border-color:#e94560;}
+        .pos-item:nth-child(3){border-color:#f5a623;}
+        .pos-item:hover{transform:translateY(-5px);box-shadow:0 6px 20px rgba(15,52,96,0.12);}
+        .pos-icon{font-size:2rem;margin-bottom:0.5rem;}
+        .pos-title{font-size:1.15rem;font-weight:bold;color:#0f3460;margin-bottom:0.5rem;}
+        .pos-desc{font-size:0.92rem;color:#666;line-height:1.6;}
+        .pos-vs{background:#f8f9fb;border-radius:10px;padding:1rem;margin-top:1rem;font-size:0.85rem;color:#888;line-height:1.6;text-align:left;}
+        .pos-vs strong{color:#0f3460;}
+
+        /* 今日问题 */
+        .today-questions{max-width:1200px;margin:3rem auto;padding:0 5%;}
+        .section-title{text-align:center;font-size:1.8rem;color:#0f3460;margin-bottom:2rem;position:relative;}
+        .section-title::after{content:"";display:block;width:60px;height:3px;background:#e94560;margin:12px auto 0;border-radius:2px;}
+        .q-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;}
+        .q-card{background:#fff;border-radius:12px;padding:1.8rem 1.5rem;box-shadow:0 2px 12px rgba(15,52,96,0.08);cursor:pointer;transition:0.3s;border-top:4px solid #0f3460;}
+        .q-card:nth-child(2){border-color:#e94560;}
+        .q-card:nth-child(3){border-color:#f5a623;}
+        .q-card:nth-child(4){border-color:#4fc3f7;}
+        .q-card:hover{transform:translateY(-6px);box-shadow:0 8px 24px rgba(15,52,96,0.15);}
+        .q-icon{font-size:1.8rem;display:block;margin-bottom:0.6rem;}
+        .q-text{font-size:1.02rem;color:#0f3460;font-weight:600;line-height:1.5;margin-bottom:0.5rem;}
+        .q-hint{font-size:0.85rem;color:#888;}
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">传思记</div>
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="communication.html">传播学解密</a></li>
+                <li><a href="china-news.html">中新史解密</a></li>
+                <li><a href="foreign-news.html">外新史解密</a></li>
+                <li><a href="cross-culture.html">跨文化传播</a></li>
+                <li><a href="exercise.html">刷题中心</a></li>
+                <li><a href="real-exam.html">真题对标</a></li>
+                <li><a href="essay.html">论述题框架</a></li>
+                <li><a href="game.html">趣味乐园</a></li>
+            </ul>
+            <div class="nav-right" id="navRight">
+                <a href="auth.html" class="nav-btn btn-login">登录/注册</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 横幅 -->
+    <section class="banner">
+        <h1>把新传理论，变成你经历过的事</h1>
+        <p>专为新传考研设计的场景化记忆引擎——不只是背住，更要在考场上用出来</p>
+        <div class="slogan">传思记 · 让理论从「背了就忘」变成「遇事就想起」</div>
+    </section>
+
+    <!-- 差异化定位 -->
+    <div class="positioning">
+        <div class="pos-item">
+            <div class="pos-icon">🎯</div>
+            <div class="pos-title">场景化记忆</div>
+            <div class="pos-desc">每个理论都配一个你经历过的真实场景。不是背定义，是记住「那次经历」——考场上看到题目，场景自动浮现。</div>
+            <div class="pos-vs"><strong>跟背笔记的区别：</strong>笔记给你定义，传思记给你「画面」。大脑记画面比记文字快10倍。</div>
+        </div>
+        <div class="pos-item">
+            <div class="pos-icon">🔄</div>
+            <div class="pos-title">闭环验证</div>
+            <div class="pos-desc">学完理论 → 做「场景判理论」题 → 验证掌握。不只「学过」，而是「会用」。编码 → 提取，记忆闭环。</div>
+            <div class="pos-vs"><strong>跟看视频课的区别：</strong>看完视频你不知道自己会不会用。传思记每学一个理论，立刻用场景题验证。</div>
+        </div>
+        <div class="pos-item">
+            <div class="pos-icon">📚</div>
+            <div class="pos-title">新传垂直专精</div>
+            <div class="pos-desc">只做新传考研一个场景，不做全科通用。每个理论都对标考研真题，每道题都锚定考点。</div>
+            <div class="pos-vs"><strong>跟LearnLM/Khanmigo的区别：</strong>全科AI什么都能讲，但不懂新传考什么、怎么考。传思记只做这一件事，做到最深。</div>
+        </div>
+    </div>
+
+    <!-- 今日问题 -->
+    <div class="today-questions">
+        <h2 class="section-title">从一个问题开始</h2>
+        <div class="q-grid">
+            <div class="q-card" onclick="window.location.href='communication.html'">
+                <span class="q-icon">🔥</span>
+                <div class="q-text">为什么热搜上永远是那些事？</div>
+                <div class="q-hint">→ 议程设置理论</div>
+            </div>
+            <div class="q-card" onclick="window.location.href='communication.html'">
+                <span class="q-icon">🤯</span>
+                <div class="q-text">为什么你明知道是营销号，还是被带节奏了？</div>
+                <div class="q-hint">→ 沉默的螺旋 + 群体极化</div>
+            </div>
+            <div class="q-card" onclick="window.location.href='communication.html'">
+                <span class="q-icon">📱</span>
+                <div class="q-text">为什么你看的新闻越来越「懂你」？</div>
+                <div class="q-hint">→ 信息茧房 + 选择性接触</div>
+            </div>
+            <div class="q-card" onclick="window.location.href='communication.html'">
+                <span class="q-icon">⚡</span>
+                <div class="q-text">为什么一条谣言跑得比十条辟谣快？</div>
+                <div class="q-hint">→ 流言公式 + 两级传播</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 四大核心课程 -->
+    <div class="container">
+        <h2 class="title">专业课程入口</h2>
+        <div class="card-wrap">
+            <div class="card" onclick="window.location.href='communication.html'">
+                <h3>传播学解密</h3>
+                <p>14个真实问题，解锁传播学核心理论——现象→观点→理论→答题</p>
+            </div>
+            <div class="card" onclick="window.location.href='china-news.html'">
+                <h3>中新史解密</h3>
+                <p>10个古今对比入口——从今天的新闻倒追历史，考点藏在故事里</p>
+            </div>
+            <div class="card" onclick="window.location.href='foreign-news.html'">
+                <h3>外新史解密</h3>
+                <p>11个古今对比入口——你现在享有的每一次自由，都有人替你争取过</p>
+            </div>
+            <div class="card" onclick="window.location.href='cross-culture.html'">
+                <h3>跨文化传播</h3>
+                <p>32个跨文化真实场景——从「再考虑考虑」听出高低语境，从地铁退一步理解空间观念</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 功能入口 -->
+    <div class="container func-wrap">
+        <h2 class="title">学习工具</h2>
+        <div class="card-wrap">
+            <div class="card" onclick="window.location.href='exercise.html'">
+                <h3>刷题自测</h3>
+                <p>知识记忆 + 场景判理论——从「背住」到「会用」一步到位</p>
+            </div>
+            <div class="card" onclick="window.location.href='real-exam.html'">
+                <h3>真题对标</h3>
+                <p>8道真实考题/高频题型，标注来源、对应理论、答题踩分点</p>
+            </div>
+            <div class="card" onclick="window.location.href='essay.html'">
+                <h3>论述题框架</h3>
+                <p>题型分类、踩分点、学术表达升级、示范段落</p>
+            </div>
+            <div class="card" onclick="window.location.href='game.html'">
+                <h3>趣味记忆游戏</h3>
+                <p>新传贪吃蛇、知识忍者 边玩边记</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>传思记 · 专注新闻传播学专业理论记忆学习</p>
+    </footer>
+
+<script>
+var SESSION_KEY = 'chuansiji_session';
+var USERS_KEY = 'chuansiji_users';
+function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))}catch(e){return null}}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function updateNav(){
+    var s=getSession();
+    var nav=document.getElementById('navRight');
+    if(s){
+        var users=getUsers();
+        var u=users[s.username]||{level:1};
+        nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span style="color:#f5a623;font-size:12px">Lv.'+u.level+'</span><a href="profile.html" class="btn-profile">个人中心</a><button class="btn-logout nav-btn" onclick="doLogout()">退出</button></div>';
+    } else {
+        nav.innerHTML='<a href="auth.html" class="nav-btn btn-login">登录/注册</a>';
+    }
+}
+function doLogout(){
+    localStorage.removeItem(SESSION_KEY);
+    updateNav();
+    location.reload();
+}
+updateNav();
+</script>
+</body>
+</html>

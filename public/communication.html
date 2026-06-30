@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/assets/design-system.css">
+<script defer src="/assets/app.js"></script>
+    <title>传播学解密 - 传思记</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif;}
+        body{background-color:#f5f7fa;color:#333;line-height:1.6;}
+        header{background:#0f3460;padding:1rem 5%;position:sticky;top:0;z-index:99;}
+        .nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+        .logo{color:#fff;font-size:1.5rem;font-weight:bold;}
+        .nav-list{display:flex;gap:1.5rem;list-style:none;flex-wrap:wrap;}
+        .nav-list a{color:#eee;text-decoration:none;font-size:0.95rem;transition:0.3s;}
+        .nav-list a:hover{color:#4fc3f7;}
+        .nav-right{display:flex;align-items:center;gap:12px}
+        .nav-btn{padding:6px 16px;border-radius:8px;font-size:14px;cursor:pointer;border:none;font-weight:600;transition:.2s;text-decoration:none}
+        .btn-login{background:#4fc3f7;color:#0f3460}
+        .btn-login:hover{background:#81d4fa}
+        .nav-user{color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+        .btn-logout{background:transparent;color:#ccc;border:1px solid #666;font-size:12px;padding:4px 10px}
+        .btn-logout:hover{color:#e94560;border-color:#e94560}
+        .btn-profile{color:#4fc3f7;font-size:12px}
+        .btn-profile:hover{text-decoration:underline}
+        .nav-list a.active{color:#4fc3f7;font-weight:bold;}
+
+        .hero{background:linear-gradient(135deg,#16537e,#0f3460);color:#fff;text-align:center;padding:2.5rem 2% 2rem;}
+        .hero h1{font-size:2rem;margin-bottom:0.4rem;}
+        .hero p{opacity:0.85;font-size:0.95rem;}
+        .hero .hint{margin-top:0.8rem;font-size:0.85rem;opacity:0.6;}
+
+        .container{max-width:900px;margin:2rem auto;padding:0 5%;}
+
+        /* 问题卡片 */
+        .q-card{background:#fff;border-radius:14px;box-shadow:0 2px 15px rgba(0,0,0,0.07);margin-bottom:1.5rem;overflow:hidden;transition:0.3s;}
+        .q-card:hover{box-shadow:0 6px 25px rgba(15,52,96,0.13);}
+
+        .q-header{padding:1.2rem 1.5rem;cursor:pointer;display:flex;align-items:center;gap:1rem;transition:0.3s;}
+        .q-header:hover{background:rgba(15,52,96,0.03);}
+        .q-num{background:linear-gradient(135deg,#0f3460,#1a5276);color:#fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:0.95rem;font-weight:bold;flex-shrink:0;}
+        .q-title{font-size:1.15rem;color:#0f3460;font-weight:bold;flex:1;line-height:1.5;}
+        .q-arrow{font-size:1.2rem;color:#aaa;transition:0.3s;flex-shrink:0;}
+        .q-card.open .q-arrow{transform:rotate(180deg);color:#0f3460;}
+
+        .q-body{max-height:0;overflow:hidden;transition:max-height 0.5s ease;}
+        .q-card.open .q-body{max-height:3000px;}
+
+        .q-inner{padding:0 1.5rem 1.5rem;}
+
+        /* 层级样式 */
+        .layer{margin-bottom:1rem;padding:1rem 1.2rem;border-radius:10px;position:relative;}
+        .layer-label{font-size:0.75rem;font-weight:bold;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.4rem;display:inline-block;padding:2px 8px;border-radius:4px;}
+
+        /* 现象层 */
+        .layer-phenom{background:#f8fbff;border-left:4px solid #4fc3f7;}
+        .layer-phenom .layer-label{background:#e1f5fe;color:#0277bd;}
+        .phenom-text{font-size:0.95rem;line-height:1.7;color:#333;}
+
+        /* 观点层 */
+        .layer-insight{background:#f0fdf4;border-left:4px solid #66bb6a;}
+        .layer-insight .layer-label{background:#e8f5e9;color:#2e7d32;}
+        .insight-text{font-size:1rem;font-weight:bold;color:#2e7d32;line-height:1.6;}
+
+        /* 理论层（可锁定） */
+        .layer-theory{background:#fff8e1;border-left:4px solid #ffa726;position:relative;}
+        .layer-theory .layer-label{background:#fff3e0;color:#e65100;}
+        .theory-content{transition:filter 0.5s;}
+        .theory-content.locked{filter:blur(5px);user-select:none;pointer-events:none;}
+        .theory-name{font-size:1.05rem;font-weight:bold;color:#e65100;margin-bottom:0.5rem;}
+        .theory-name::before{content:"\1F511 ";}
+        .theory-detail{font-size:0.92rem;line-height:1.7;color:#555;}
+        .theory-detail .key-point{color:#e65100;font-weight:bold;}
+
+        /* 答题武器层（锁定） */
+        .layer-exam{background:#fce4ec;border-left:4px solid #ef5350;position:relative;}
+        .layer-exam .layer-label{background:#ffebee;color:#c62828;}
+        .exam-content{transition:filter 0.5s;}
+        .exam-content.locked{filter:blur(5px);user-select:none;pointer-events:none;}
+        .exam-sub{font-size:0.9rem;line-height:1.7;color:#555;margin-bottom:0.5rem;}
+        .exam-sub strong{color:#c62828;}
+        .keyword-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0.5rem 0;}
+        .keyword-tag{background:linear-gradient(135deg,#ef5350,#e53935);color:#fff;padding:3px 10px;border-radius:20px;font-size:0.78rem;}
+        .expr-compare{display:flex;gap:1rem;margin:0.5rem 0;flex-wrap:wrap;}
+        .expr-item{flex:1;min-width:200px;padding:0.6rem 0.8rem;border-radius:8px;font-size:0.88rem;line-height:1.5;}
+        .expr-bad{background:#fff;border:1px dashed #ccc;color:#888;}
+        .expr-good{background:#fce4ec;color:#c62828;font-weight:bold;border:1px solid #ef9a9a;}
+
+        /* 解锁按钮 */
+        .unlock-btn{display:block;margin:0.5rem auto 0;padding:6px 20px;background:linear-gradient(135deg,#0f3460,#1a5276);color:#fff;border:none;border-radius:20px;font-size:0.82rem;cursor:pointer;transition:0.3s;}
+        .unlock-btn:hover{transform:scale(1.05);box-shadow:0 3px 10px rgba(15,52,96,0.3);}
+        .unlock-btn.unlocked{background:#66bb6a;}
+
+        /* 关联理论标签 */
+        .related-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:0.5rem;}
+        .related-tag{background:rgba(15,52,96,0.08);color:#0f3460;padding:3px 10px;border-radius:20px;font-size:0.78rem;cursor:pointer;transition:0.2s;}
+        .related-tag:hover{background:rgba(15,52,96,0.15);}
+
+        /* 难度标记 */
+        .diff-badge{font-size:0.72rem;padding:2px 8px;border-radius:4px;margin-left:0.5rem;}
+        .diff-basic{background:#e8f5e9;color:#2e7d32;}
+        .diff-mid{background:#fff3e0;color:#e65100;}
+        .diff-hard{background:#ffebee;color:#c62828;}
+
+        footer{background:#0f3460;color:#fff;text-align:center;padding:2rem;margin-top:3rem;}
+        @media (max-width:768px){
+            .nav-list{gap:0.6rem;font-size:0.82rem;}
+            .hero h1{font-size:1.5rem;}
+            .q-title{font-size:1rem;}
+            .expr-compare{flex-direction:column;}
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <div class="logo">传思记</div>
+            <ul class="nav-list">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="communication.html" class="active">传播学解密</a></li>
+                <li><a href="china-news.html">中新史解密</a></li>
+                <li><a href="foreign-news.html">外新史解密</a></li>
+                <li><a href="cross-culture.html">跨文化传播</a></li>
+                <li><a href="exercise.html">刷题中心</a></li>
+                <li><a href="essay.html">论述题框架</a></li>
+                <li><a href="game.html">趣味乐园</a></li>
+            </ul>
+            <div class="nav-right" id="navRight">
+                <a href="auth.html" class="nav-btn btn-login">登录/注册</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>传播学解密</h1>
+        <p>用真实现象解锁传播理论——每个问题背后，都藏着一个你学过但没读懂的理论</p>
+        <div class="hint">点击问题展开解密 | 橙色区域为理论层，红色区域为答题武器层</div>
+    </section>
+
+    <div class="container" id="questions"></div>
+
+    <footer>
+        <p>传思记 · 让新传理论不再只是背了就忘的词</p>
+    </footer>
+
+<script>
+// ===== 问题驱动的内容数据 =====
+const questions = [
+  {
+    id:1,
+    question:"为什么热搜上永远是那些事？",
+    phenomenon:"你打开微博，热搜前十永远是明星、争议、情绪化话题。你觉得真正重要的事从不上热搜。为什么我们「想什么」，似乎总是被别人决定？",
+    insight:"不是那些事最重要，而是有人替你决定了什么「重要」。",
+    difficulty:"basic",
+    diffLabel:"基础",
+    theory:{
+      name:"议程设置理论（Agenda-setting）",
+      scholar:"麦库姆斯 & 肖，1972年",
+      detail:"媒介不能决定人们<strong>怎样想</strong>，但能决定人们<strong>想什么</strong>。<br>第一层：媒介影响议题的<strong>显著性排序</strong>——什么新闻上头条，什么被淹没。<br>第二层：媒介影响议题的<strong>属性重要性</strong>——同一个事件，强调不同方面，公众关注点也不同（框架效应）。"
+    },
+    exam:{
+      keywords:["议程设置","媒介显著性","客体显著性","属性议程","框架效应","麦库姆斯","肖"],
+      badExpr:"媒体决定了我们怎么想",
+      goodExpr:"媒介不能决定人们怎样想，但能决定人们想什么——媒介通过议程设置功能影响公众对议题重要性的认知",
+      sample:"议程设置理论由麦库姆斯和肖于1972年提出，基于1968年查珀尔希尔研究。该理论认为，大众传媒通过强调某些议题、忽略其他议题，影响公众对议题重要性的判断。第一层议程设置影响公众「想什么」，第二层议程设置（属性议程）影响公众对议题的「怎样想」。在新媒体时代，算法推荐机制进一步强化了议程设置效果，形成了「算法议程设置」的新形态。"
+    },
+    related:["把关人理论","新闻框架理论","信息茧房"],
+    note:"议程设置的第二层（属性议程）与框架理论紧密关联——媒介强调事件某些属性就是在设置框架。框架理论由戈夫曼提出，指人们通过框架来组织和理解经验；Entman将框架定义为「选择与凸显」，即框架是选择部分现实并使其凸显，以推进特定的问题定义、因果解释、道德评价或处理建议。"
+  },
+  {
+    id:2,
+    question:"为什么你明知道是营销号，还是被带节奏了？",
+    phenomenon:"你看到一条消息，评论区都在骂，你也跟着骂了。冷静下来一想，自己根本没核实过。为什么理智的你在群体中会变得不理智？",
+    insight:"你不是被说服的，你是被「氛围」推着走的。",
+    difficulty:"basic",
+    diffLabel:"基础",
+    theory:{
+      name:"沉默的螺旋 + 群体极化",
+      scholar:"诺依曼，1974年 / 斯托纳，1961年",
+      detail:"<strong>沉默的螺旋</strong>：人们害怕被社会孤立，当感知到自己观点是少数派时选择沉默；弱势声音越沉默，强势声音越强，形成螺旋。<br><strong>群体极化</strong>：群体讨论后，成员的观点会比讨论前更趋向极端——本来只是有点不满，讨论完变成强烈愤怒。"
+    },
+    exam:{
+      keywords:["沉默的螺旋","群体极化","社会孤立恐惧","多数无知","诺依曼","群体压力"],
+      badExpr:"大家都这么想所以我也就这么想了",
+      goodExpr:"个体因对社会孤立的恐惧，在感知自身观点为少数派时选择沉默，导致强势声音进一步放大，形成沉默的螺旋",
+      sample:"诺依曼1974年提出的沉默的螺旋理论揭示了公共舆论形成的心理机制：个体因害怕社会孤立，倾向于在感知自身为少数派时保持沉默，而感知自身为多数派时积极表达，由此形成「一方愈沉默、一方愈强势」的螺旋效应。在网络传播中，群体极化机制进一步加剧了这一现象——群体内部讨论使原有倾向极端化，加之算法推荐形成的同质化信息环境，使得网络舆论常呈现一边倒态势。"
+    },
+    related:["群体压力","阿希实验","选择性接触"]
+  },
+  {
+    id:3,
+    question:"为什么一条谣言跑得比十条辟谣快？",
+    phenomenon:"某明星去世的假新闻10分钟传遍全网，辟谣花了3天还没人信。为什么真相永远跑不过谣言？",
+    insight:"谣言传播靠的不是真相，而是情绪和模糊。",
+    difficulty:"basic",
+    diffLabel:"基础",
+    theory:{
+      name:"流言传播公式 + 两级传播",
+      scholar:"奥尔波特 & 波斯特曼，1947年 / 拉扎斯菲尔德，1944年",
+      detail:"<strong>流言公式</strong>：R = I × A（流言流通量 = 事件模糊性 × 公众焦虑度）。信息越模糊、人们越焦虑，谣言越猛。<br><strong>两级传播</strong>：信息不是直接到达大众，而是先到意见领袖再到普通受众。谣言往往先被大V转发，瞬间扩大传播面。"
+    },
+    exam:{
+      keywords:["流言公式","模糊性","焦虑度","两级传播","意见领袖","拉扎斯菲尔德","奥尔波特"],
+      badExpr:"谣言传得快是因为人们太傻了",
+      goodExpr:"根据奥尔波特和波斯特曼的流言公式R=I×A，谣言流通量取决于事件的模糊性和公众的焦虑度；同时两级传播机制使意见领袖加速了谣言的扩散",
+      sample:"谣言传播的高效性可从两个理论视角解释。其一，奥尔波特和波斯特曼1947年提出的流言公式R=I×A指出，谣言流通量与事件的模糊性和公众的焦虑度成正比——突发事件初期信息高度模糊，公众情绪高度焦虑，为谣言传播创造了理想条件。其二，拉扎斯菲尔德的两级传播理论揭示，信息传播遵循「大众传媒→意见领袖→一般受众」的路径，社交媒体时代KOL的转发使谣言在第二级传播中被指数级放大。辟谣的困境在于：真相通常缺乏情绪冲击力，且辟谣信息到达时受众已有认知锚定。"
+    },
+    related:["第三人效果","集合行为","危机传播"],
+    note:"霍夫兰的耶鲁说服研究是效果研究的关键节点：信源可信度（休眠效应）、恐惧诉求、单面/双面提示、受众个性差异等。其核心发现是传播效果受多重中介因素制约，推动了从魔弹论到有限效果论的转变。"
+  },
+  {
+    id:4,
+    question:"为什么你看的新闻越来越「懂你」？",
+    phenomenon:"你刷了半小时短视频，发现推荐的全是你喜欢的观点。你听不到反对的声音，甚至不知道还有别的声音。是谁在替你选择？",
+    insight:"算法不是在给你看世界，是在给你照镜子。",
+    difficulty:"basic",
+    diffLabel:"基础",
+    theory:{
+      name:"信息茧房 + 选择性接触",
+      scholar:"桑斯坦 / 克拉帕，1960年",
+      detail:"<strong>信息茧房</strong>：桑斯坦提出，个体因信息偏好形成「茧房」，只接触同质信息，看不到其他视角。<br><strong>选择性接触</strong>：克拉帕提出三重选择性——选择性接触（只看立场一致的信息）、选择性理解（按自己立场解读）、选择性记忆（只记住支持自己的）。算法推荐是选择性的技术升级版。"
+    },
+    exam:{
+      keywords:["信息茧房","回音室效应","选择性接触","算法推荐","桑斯坦","过滤气泡","同质化"],
+      badExpr:"算法推荐让人们只看到自己想看的东西",
+      goodExpr:"算法推荐机制通过用户画像和历史行为数据实现个性化内容分发，在满足用户选择性接触倾向的同时，加剧了信息茧房效应，使公众陷入同质化信息的回音室",
+      sample:"信息茧房是桑斯坦提出的概念，指个体在信息选择中因偏好而形成封闭的信息环境。在新媒体时代，这一现象被算法推荐机制显著放大——算法基于用户画像和历史行为进行个性化内容分发，在满足用户选择性接触倾向的同时，形成过滤气泡，使公众长期处于同质化信息环境中。回音室效应则进一步强化了这一趋势：在特定社群中，相似观点不断被重复和放大，形成封闭的观点循环。这不仅限制了公众的信息视野，更对公共领域的理性对话构成挑战。"
+    },
+    related:["议程设置","媒介素养","培养理论"]
+  },
+  {
+    id:5,
+    question:"为什么你爸妈觉得世界越来越危险？",
+    phenomenon:"你爸妈天天看新闻，觉得外面到处是骗子、小偷、安全事故。但你实际出门发现，社会挺安全的。谁在「骗」他们？",
+    insight:"不是世界更危险了，是电视让他们「以为」更危险了。",
+    difficulty:"mid",
+    diffLabel:"夯实",
+    theory:{
+      name:"培养理论（Cultivation Theory）",
+      scholar:"格伯纳，20世纪60年代",
+      detail:"长期收看电视的人，会被电视内容「涵化」，倾向于认为现实世界比实际更暴力、更危险——这就是<strong>「险恶世界综合征」</strong>（Mean World Syndrome）。电视不只是在播内容，它在「培养」你对世界的认知。<br><br>格伯纳还提出<strong>文化指标</strong>研究：追踪电视内容中长期存在的固定模式，分析其对受众世界观的系统性影响。<strong>主流化效果</strong>：重度收视者不同社会阶层之间的观念差异被电视内容抹平，形成趋同的主流化认知。"
+    },
+    exam:{
+      keywords:["培养理论","涵化","险恶世界综合征","格伯纳","文化指标","主流化效果"],
+      badExpr:"看电视会让人变暴力",
+      goodExpr:"格伯纳的培养理论指出，长期沉浸于电视媒介的受众会被媒介建构的符号现实所涵化，形成对真实世界的扭曲认知，尤其是险恶世界综合征",
+      sample:"培养理论由格伯纳于20世纪60年代提出，是关于电视媒介长期潜移默化效果的理论。该理论认为，电视作为社会的文化叙事者，通过长期、反复呈现暴力内容和其他特定社会图景，对受众的世界观产生涵化效果——尤其是使重度收视者产生「险恶世界综合征」，即高估现实世界的危险程度。格伯纳还提出「主流化效果」概念：重度收视者不同社会阶层之间的观念差异会被电视内容抹平，形成趋同的主流化认知。"
+    },
+    related:["拟态环境","刻板印象","媒介素养"]
+  },
+  {
+    id:6,
+    question:"同样一条新闻，为什么你和室友看出完全不同的意思？",
+    phenomenon:"你和室友看同一条社会新闻，你觉得在揭露不公，ta觉得是小题大做。明明看的是同一条，怎么理解差这么远？",
+    insight:"意义不是新闻给的，是你自己「读」出来的。",
+    difficulty:"mid",
+    diffLabel:"夯实",
+    theory:{
+      name:"编码与解码理论",
+      scholar:"斯图亚特·霍尔，1973年",
+      detail:"新闻生产者把意义<strong>编码</strong>进文本，但受众不是被动接收——他们会自己<strong>解码</strong>。霍尔提出三种解码立场：<br>① <strong>主导-霸权立场</strong>：完全接受编码者的预设意义<br>② <strong>协商立场</strong>：部分接受、部分修改<br>③ <strong>对抗立场</strong>：完全反对编码者的预设意义"
+    },
+    exam:{
+      keywords:["编码与解码","霍尔","主导-霸权立场","协商立场","对抗立场","主动受众","意义生产"],
+      badExpr:"受众会误解媒体的意思",
+      goodExpr:"霍尔认为意义并非由编码者单方面决定，而是在受众的解码过程中产生；受众可根据主导-霸权、协商、对抗三种立场进行差异化解读",
+      sample:"霍尔的编码与解码理论是伯明翰学派对传播效果研究的重要贡献。该理论打破了受众被动接收的传统假设，提出意义并非由传播者单方面决定，而是在受众的解码过程中被重新生产。霍尔区分了三种解码立场：主导-霸权立场（完全接受编码者的预设意义）、协商立场（部分接受部分修改，基于自身处境进行调适）、对抗立场（完全反对编码者的预设意义，进行逆向解读）。这一理论揭示了传播过程中意义的多元性和受众的主动性，为理解同一文本的差异化接受提供了重要的理论框架。"
+    },
+    related:["新闻框架理论","选择性理解","受众研究"]
+  },
+  {
+    id:7,
+    question:"你手机里的新闻，谁决定你能看到什么？",
+    phenomenon:"你每天看到的新闻，看起来是「推送给你的」，但实际上经过了层层筛选——平台、编辑、算法，每一步都有人在决定你能看到什么、看不到什么。",
+    insight:"信息不是自然流到你面前的，每一层都有人在「守门」。",
+    difficulty:"basic",
+    diffLabel:"基础",
+    theory:{
+      name:"把关人理论（Gatekeeping）",
+      scholar:"卢因，1947年 / 怀特引入新闻领域",
+      detail:"传播过程中存在筛选、过滤信息的人或机制，决定信息是否进入大众传播渠道。<br><strong>首创</strong>：卢因1947年研究家庭食物购买行为时首次提出「把关」概念。<br><strong>引入新闻</strong>：怀特将其应用于新闻编辑选择研究（个体把关）。<br><strong>发展</strong>：麦克内利提出新闻流动的多重把关模型（多级把关）；巴斯提出新闻采集与加工双重把关。<br>新媒体时代：算法成为新的把关人——它也在筛选你能看到什么。"
+    },
+    exam:{
+      keywords:["把关人","卢因","怀特","麦克内利","巴斯","信息筛选","算法把关","新闻选择","双重把关"],
+      badExpr:"编辑决定新闻内容",
+      goodExpr:"卢因1947年首次提出把关概念，怀特将其引入新闻学研究；把关人理论指出，信息在传播过程中需经过层层筛选与过滤，这一机制在新媒体时代演变为算法把关",
+      sample:"把关人理论是传播学基础理论之一。卢因1947年在研究家庭食物购买行为时首次提出把关概念，指出信息在传播过程中需经过某些「门区」的筛选。怀特将此概念引入新闻传播领域，提出新闻编辑是最典型的把关人。在新媒体时代，把关机制发生了重要变化：传统的人工把关（编辑选择）与算法把关（推荐系统筛选）并存，把关主体从单一的新闻编辑扩展到平台、算法和用户自身，形成了多层级、多元主体的把关格局。"
+    },
+    related:["议程设置","新闻框架","编码与解码"]
+  },
+  {
+    id:8,
+    question:"换了手机，你整个人都变了？",
+    phenomenon:"从用功能机到智能手机，你的阅读方式、社交方式、甚至思考方式全变了。换的不是工具，换的是你感知世界的方式。",
+    insight:"改变你的不是手机里的内容，而是手机本身。",
+    difficulty:"mid",
+    diffLabel:"夯实",
+    theory:{
+      name:"媒介即讯息 + 媒介即人的延伸",
+      scholar:"麦克卢汉，1964年",
+      detail:"<strong>媒介即讯息</strong>：媒介本身的形式对社会的影响，远大于其传递的内容。关注媒介形式，而非内容。<br><strong>媒介即人的延伸</strong>：任何媒介都是人的感官或功能的延伸——印刷延伸视觉，广播延伸听觉，电视延伸触觉，互联网延伸中枢神经。<br><strong>冷热媒介</strong>：热媒介高清晰度低参与（广播、电影）；冷媒介低清晰度高参与（电话、电视）。"
+    },
+    exam:{
+      keywords:["媒介即讯息","媒介延伸","麦克卢汉","冷热媒介","地球村","媒介决定论"],
+      badExpr:"新媒介让信息传播更快了",
+      goodExpr:"麦克卢汉提出「媒介即讯息」，认为媒介本身的形式属性对社会变革的影响远超其传递的内容；任何媒介都是人的感官延伸，新媒介的出现改变了人的感知比率和行为模式",
+      sample:"麦克卢汉1964年在《理解媒介：论人的延伸》中提出「媒介即讯息」这一核心命题，强调媒介技术本身——而非其传递的内容——才是推动社会变革的决定性力量。他同时提出「媒介是人的延伸」论断：印刷媒介延伸视觉，广播延伸听觉，电视延伸触觉，互联网延伸中枢神经。新媒介的出现改变了人的感知比率和认知方式，进而重塑社会结构。他还区分了冷热媒介：热媒介信息清晰度高、受众参与度低；冷媒介信息清晰度低、要求受众高参与填补。威廉斯对媒介决定论提出批判，强调技术的社会选择性。"
+    },
+    related:["英尼斯媒介偏向论","媒介决定论","地球村"],
+    note:"英尼斯提出媒介偏向性理论：时间偏向媒介（石碑、羊皮纸）重在延续传统、维系权威，空间偏向媒介（纸张、电报）重在扩张领土、建立帝国。麦克卢汉受英尼斯启发，但更强调媒介技术本身对人的感知和社会变革的影响。"
+  },
+  {
+    id:9,
+    question:"为什么你刷的短视频永远刷不完？",
+    phenomenon:"你本来只想刷5分钟，结果一小时过去了。你主动选择了刷视频——但你真的是「主动」的吗？",
+    insight:"你以为自己在用媒介，其实是媒介在用你。",
+    difficulty:"mid",
+    diffLabel:"夯实",
+    theory:{
+      name:"使用与满足理论 + 受众商品化",
+      scholar:"卡茨 / 斯麦兹",
+      detail:"<strong>使用与满足</strong>：受众是主动的，会根据自身需求选择和使用媒介（信息、娱乐、社交等）。关注受众「用媒介做什么」，而非媒介「对受众做什么」。<br><strong>但反转来了</strong>——斯麦兹指出，大众传媒的真正产品不是内容，而是<strong>受众的注意力</strong>。你以为你在用平台，其实你的注意力被卖给了广告商。你不是客户，你是商品。"
+    },
+    exam:{
+      keywords:["使用与满足","受众主动性","卡茨","受众商品化","斯麦兹","注意力经济","需求满足"],
+      badExpr:"受众是被媒体操控的",
+      goodExpr:"使用与满足理论强调受众的主动性，认为受众根据自身需求选择媒介；但斯麦兹的受众商品化理论揭示了另一面——受众的注意力本身就是媒介售卖的商品",
+      sample:"使用与满足理论由卡茨等人提出，打破了效果研究中的受众被动论，强调受众根据自身需求主动选择和使用媒介，关注「受众用媒介做什么」而非「媒介对受众做什么」。然而，斯麦兹从政治经济学视角提出的受众商品化理论揭示了另一重逻辑：在商业媒介体制下，受众的注意力才是媒介真正售卖的产品，媒介将受众打包卖给广告商以获取利润。免费App和视频平台的商业模式正是这一理论的当代印证——用户看似免费使用，实则以注意力为代价。两个理论从不同视角揭示了受众与媒介的复杂关系。"
+    },
+    related:["创新扩散理论","媒介素养","经验学派vs批判学派"]
+  },
+  {
+    id:10,
+    question:"为什么有人用手机改变了命运，有人只用来刷短视频？",
+    phenomenon:"同样的智能手机，有人用它学习新技能、找工作、创业；有人只用它刷短视频、看八卦。信息量一样大，为什么结果天差地别？",
+    insight:"信息多了，不是缩小了差距，而是拉大了差距。",
+    difficulty:"hard",
+    diffLabel:"进阶",
+    theory:{
+      name:"知沟理论 + 创新扩散",
+      scholar:"蒂奇纳等，1970年 / 罗杰斯，1962年",
+      detail:"<strong>知沟理论</strong>：随着大众传媒信息量增加，社会经济地位高者获取信息更快，导致知识差距<strong>扩大</strong>而非缩小。<br><strong>创新扩散</strong>：新技术的采纳遵循S曲线——创新者→早期采纳者→早期多数→晚期多数→落后者。你的位置决定你能不能抓住先发优势。数字鸿沟不是设备问题，是能力问题。"
+    },
+    exam:{
+      keywords:["知沟理论","数字鸿沟","蒂奇纳","创新扩散","S曲线","罗杰斯","信息不平等"],
+      badExpr:"互联网让每个人获取信息更平等了",
+      goodExpr:"蒂奇纳的知沟理论揭示，信息量的增加并未缩小而是扩大了知识差距；社会经济地位较高者具备更强的信息获取和处理能力，在信息爆炸时代反而加速了知识鸿沟的扩大",
+      sample:"知沟理论由蒂奇纳等人1970年提出，揭示了一个悖论：大众传媒信息量的增加并未缩小而是扩大了不同社会阶层之间的知识差距。社会经济地位较高者因教育水平、社会资源和信息处理能力的优势，能够更高效地获取和利用新信息，由此形成知识鸿沟。在数字时代，这一理论延伸为数字鸿沟概念——差距不再仅仅是设备的接入问题，更体现在信息素养、数字技能和应用能力等维度。罗杰斯的创新扩散理论进一步解释了这一现象：新技术的采纳遵循S曲线分布，早期采纳者获得信息红利，而落后者在扩散后期才被动跟进，两者的差距在每一次技术变革中被不断放大。"
+    },
+    related:["媒介素养","培养理论","经验学派vs批判学派"]
+  },
+  {
+    id:11,
+    question:"为什么全世界的人都在用手机，但每个国家看到的新闻完全不同？",
+    phenomenon:"同样一件事，中国媒体报道一个角度，美国媒体报道另一个角度，朝鲜媒体根本不报。都是新闻，为什么差别这么大？",
+    insight:"新闻长什么样，不只是记者决定的，更是制度决定的。",
+    difficulty:"hard",
+    diffLabel:"进阶",
+    theory:{
+      name:"传播制度与媒介规范理论",
+      scholar:"彼得森，1956年 / 麦奎尔",
+      detail:"<strong>四种报刊理论</strong>（席伯特-彼得森-施拉姆）：<br>① <strong>集权主义理论</strong>：媒介是统治者工具，服从权力<br>② <strong>自由主义理论</strong>：媒介是监督政府的「第四权力」<br>③ <strong>社会责任理论</strong>：自由不等于放纵，媒介应对社会负责<br>④ <strong>苏维埃共产主义理论</strong>：媒介是党和国家的喉舌<br><br>麦奎尔后来补充：<strong>发展新闻学</strong>（媒介推动国家发展）和<strong>民主参与理论</strong>（公民有权参与传播）。"
+    },
+    exam:{
+      keywords:["四种报刊理论","集权主义","自由主义","社会责任论","苏维埃理论","麦奎尔","哈钦斯委员会","发展新闻学","民主参与"],
+      badExpr:"每个国家的新闻都有各自的特点",
+      goodExpr:"席伯特、彼得森和施拉姆提出的四种报刊理论揭示了传播制度与媒介规范的关系：不同社会制度下的媒介运作遵循不同的规范理论——集权主义（服从权力）、自由主义（监督权力）、社会责任论（权力与责任并重）、苏维埃理论（服务于党和国家的喉舌）",
+      sample:"四种报刊理论由席伯特、彼得森和施拉姆于1956年在《报刊的四种理论》中系统阐述，是传播制度研究的经典框架。集权主义理论主张媒介应服从国家权力，代表封建专制时期的媒介规范；自由主义理论源自弥尔顿《论出版自由》，强调媒介应不受政府干预、作为监督权力的「第四权力」；社会责任理论是对自由主义的修正，以1947年哈钦斯委员会报告为标志，主张媒介在享有自由的同时须承担社会责任；苏维埃共产主义理论则将媒介定位为党和国家的喉舌。麦奎尔在此基础上补充了发展新闻学和民主参与理论，前者强调媒介在发展中国家推动现代化的功能，后者主张公民有权平等参与传播。这一理论体系揭示了传播制度与政治制度的深层对应关系。"
+    },
+    related:["新闻自由","公共领域","媒介融合"]
+  },
+  {
+    id:12,
+    question:"一条朋友圈配图，为什么有人看到温暖，有人看到矫情？",
+    phenomenon:"你发了一张夕阳的照片配了句感悟，朋友A评论「好温暖」，朋友B私聊你「你是不是心情不好」。同一条朋友圈，为什么读出完全不同的意思？",
+    insight:"符号本身没有固定意义——意义是人在解读时赋予的。",
+    difficulty:"hard",
+    diffLabel:"进阶",
+    theory:{
+      name:"符号与意义理论 + 框架理论",
+      scholar:"索绪尔 / 戈夫曼",
+      detail:"<strong>符号学基础</strong>：索绪尔提出符号由<strong>能指</strong>（形式，如照片本身）和<strong>所指</strong>（概念，如你对夕阳的联想）构成。意义不在符号里，在解读中。<br><strong>符号分类</strong>：信号（因果关联）vs 符号（人为约定）；语言符号 vs 非语言符号。<br><strong>框架理论</strong>：戈夫曼提出，人们通过<strong>框架</strong>来理解和组织经验——同一个事件在不同框架下呈现截然不同的意义。新闻框架就是媒体选择强调什么、忽略什么。"
+    },
+    exam:{
+      keywords:["能指","所指","符号学","索绪尔","框架理论","戈夫曼","新闻框架","框架效应","符号分类"],
+      badExpr:"不同人对同一件事有不同理解",
+      goodExpr:"索绪尔的符号学理论指出，符号由能指（符号形式）和所指（符号概念）构成，意义在符号的差异化系统中产生；戈夫曼的框架理论则揭示了人们对社会经验的组织方式——同一事件在不同框架下呈现不同意义",
+      sample:"符号学理论是传播学重要的理论源头。索绪尔提出符号由能指（signifier，符号的物质形式）和所指（signified，符号所代表的概念）构成，二者关系是任意的、约定俗成的，意义产生于符号之间的差异关系中。符号可分为语言符号与非语言符号、信号与象征符等类别。戈夫曼的框架理论则从社会学角度解释了人们理解和组织经验的方式——框架是人们用来理解和标记周围世界的诠释框架。在新闻传播中，框架效应表现为媒体通过选择强调某些方面、忽略其他方面来建构受众对事件的理解，这与议程设置的属性议程层面相呼应。两个理论从不同维度揭示了意义并非文本固有，而是在传播过程中被建构和协商的。"
+    },
+    related:["编码与解码","议程设置","拟态环境"]
+  },
+  {
+    id:13,
+    question:"为什么传销洗脑一次就够，但科学家讲道理没人听？",
+    phenomenon:"传销讲座能把一个理性的人在几小时内说服，科学家做了十年研究发论文，大众根本看不懂也不想看。哪种传播更「有效」？效果研究的整个历史，就是回答这个问题。",
+    insight:"传播效果不是越来越强，也不是越来越弱——是越来越复杂。",
+    difficulty:"hard",
+    diffLabel:"进阶",
+    theory:{
+      name:"传播效果研究的发展历程",
+      scholar:"20世纪初至今",
+      detail:"传播效果研究经历了四个阶段：<br>① <strong>魔弹论</strong>（1920s-1940s）：传播像子弹，受众像靶子——被动、无力、一击即中。传销、纳粹宣传就是典型。<br>② <strong>有限效果论</strong>（1940s-1960s）：拉扎斯菲尔德发现，传播效果受人际网络、意见领袖、选择性接触等制约——远没有子弹论说的那么强。<br>③ <strong>适度效果论</strong>（1960s-1980s）：议程设置、沉默的螺旋、培养理论——不是立刻改变态度，而是长期潜移默化地影响认知。<br>④ <strong>强大效果论</strong>（1980s至今）：在特定条件下（如累积、普遍、一致性），传播可以产生强大效果——沉默的螺旋本身就是一个强大效果模型。"
+    },
+    exam:{
+      keywords:["魔弹论","有限效果论","适度效果论","强大效果论","拉扎斯菲尔德","传播效果历程","子弹论","皮下注射论","效果研究分期"],
+      badExpr:"传播效果从弱到强不断变化",
+      goodExpr:"传播效果研究经历了从魔弹论（强效果）到有限效果论（弱效果）到适度效果论（长期潜在效果）再到强大效果论（特定条件下强效果）的演变历程，反映了学界对传播效果认识的不断深化",
+      sample:"传播效果研究的发展历程是传播学最重要的知识脉络之一。20世纪初至40年代的魔弹论（子弹论/皮下注射论）认为受众是被动的靶子，传播信息如子弹般直接产生强烈效果，这一观点受到了一战宣传研究的深刻影响。40年代起，拉扎斯菲尔德的选举研究发现人际传播和意见领袖的中介作用，霍夫兰的军旅说服实验揭示信源可信度的衰减效应，由此确立了有限效果论——传播效果受选择性接触、群体规范、意见领袖等多重因素制约。60年代后，议程设置、沉默的螺旋、培养理论等研究揭示了传播的长期、潜在、认知层面的效果，形成适度效果论。80年代以来，诺尔-纽曼等学者提出在信息累积、普遍性、一致性等条件下，传播可以产生强大效果。这一演变历程体现了传播效果研究从简单到复杂、从短期到长期、从态度到认知的深化趋势。"
+    },
+    related:["议程设置","沉默的螺旋","两级传播","培养理论"]
+  },
+  {
+    id:14,
+    question:"你发了条朋友圈，为什么发完就想删？",
+    phenomenon:"你写了很长一段话，犹豫了半天还是发了。过了10分钟，又觉得不对——大家会不会觉得我很矫情？于是删了。你跟自己之间，在发生什么？",
+    insight:"你脑子里有两个自己，一个想表达，一个在审视。",
+    difficulty:"mid",
+    diffLabel:"夯实",
+    theory:{
+      name:"人内传播理论",
+      scholar:"米德 / 布鲁默",
+      detail:"<strong>米德的「主我与客我」</strong>：人的自我由<strong>主我</strong>（I，冲动的、创造性的自我）和<strong>客我</strong>（Me，社会化的、受规约的自我）构成。你发朋友圈是主我在驱动，想删是客我在审视——社会评价内化成了你自己的一部分。<br><strong>布鲁默的「自我互动」</strong>：人能与自己对话——你不是被动接收外部信息，而是在内心不断解释和定义自己的行为，与自我进行互动。<br><strong>约哈里窗口</strong>：人的自我认知有四个区域——开放区、盲目区、隐藏区、未知区——你删朋友圈，是在管理隐藏区。"
+    },
+    exam:{
+      keywords:["人内传播","主我客我","米德","自我互动","布鲁默","约哈里窗口","自我认知","内向传播"],
+      badExpr:"自己跟自己对话就是人内传播",
+      goodExpr:"米德的主我客我理论揭示了自我的内在结构：主我（I）代表个体自发的、创造性的冲动，客我（Me）代表内化的社会态度和规范；人内传播是主我与客我之间持续互动的过程",
+      sample:"人内传播是传播的基本形态之一，是个人接受外部信息并在内部进行加工处理的过程。米德的主我客我理论是人内传播研究的核心理论：自我由主我（I，冲动的、创造性的、不受社会约束的自我）和客我（Me，社会化的、内化了社会规范和他者态度的自我）构成，人内传播即是主我与客我之间持续不断的互动过程。布鲁默在此基础上提出自我互动理论，认为人能够与自己进行互动——在内心对自我进行审视、解释和定义。约哈里窗口则从人际沟通角度揭示了自我认知的四个区域：开放区（自己和他人都知）、盲目区（他人知而自己不知）、隐藏区（自己知而他人不知）、未知区（自己和他人都不知），为理解人内传播与人际传播的关系提供了分析框架。"
+    },
+    related:["人际传播","群体压力","沉默的螺旋"]
+  }
+];
+
+// ===== 渲染逻辑 =====
+function render(){
+  const container = document.getElementById('questions');
+  const unlockState = JSON.parse(localStorage.getItem('theory_unlock') || '{}');
+
+  questions.forEach(q => {
+    const isTheoryUnlocked = unlockState['theory_'+q.id];
+    const isExamUnlocked = unlockState['exam_'+q.id];
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `
+      <div class="q-header" onclick="toggleCard(this)">
+        <span class="q-num">${q.id}</span>
+        <span class="q-title">${q.question}<span class="diff-badge diff-${q.difficulty}">${q.diffLabel}</span></span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <div class="q-inner">
+          <div class="layer layer-phenom">
+            <span class="layer-label">现象</span>
+            <div class="phenom-text">${q.phenomenon}</div>
+          </div>
+          <div class="layer layer-insight">
+            <span class="layer-label">核心观点</span>
+            <div class="insight-text">${q.insight}</div>
+          </div>
+          <div class="layer layer-theory">
+            <span class="layer-label">理论解密</span>
+            <div class="theory-content ${isTheoryUnlocked?'':'locked'}" id="theory_${q.id}">
+              <div class="theory-name">${q.theory.name}</div>
+              <div class="theory-detail"><strong>提出者：</strong>${q.theory.scholar}<br>${q.theory.detail}</div>
+            </div>
+            <button class="unlock-btn ${isTheoryUnlocked?'unlocked':''}" onclick="unlockLayer('theory_${q.id}',this)">${isTheoryUnlocked?'已解锁':'点击解锁理论'}</button>
+          </div>
+          <div class="layer layer-exam">
+            <span class="layer-label">答题武器</span>
+            <div class="exam-content ${isExamUnlocked?'':'locked'}" id="exam_${q.id}">
+              <div class="exam-sub"><strong>踩分关键词：</strong></div>
+              <div class="keyword-tags">${q.exam.keywords.map(k=>'<span class="keyword-tag">'+k+'</span>').join('')}</div>
+              <div class="exam-sub" style="margin-top:0.6rem"><strong>学术表达升级：</strong></div>
+              <div class="expr-compare">
+                <div class="expr-item expr-bad">学生写法：${q.exam.badExpr}</div>
+                <div class="expr-item expr-good">踩分写法：${q.exam.goodExpr}</div>
+              </div>
+              <div class="exam-sub" style="margin-top:0.6rem"><strong>示范段落：</strong></div>
+              <div class="exam-sub" style="background:#fff5f5;padding:0.8rem;border-radius:8px;line-height:1.8;">${q.exam.sample}</div>
+            </div>
+            <button class="unlock-btn ${isExamUnlocked?'unlocked':''}" onclick="unlockLayer('exam_${q.id}',this)">${isExamUnlocked?'已解锁':'点击解锁答题武器'}</button>
+          </div>
+          <div style="margin-top:0.5rem;">
+            <span style="font-size:0.8rem;color:#888;">关联理论：</span>
+            <span class="related-tags">${q.related.map(r=>'<span class="related-tag">'+r+'</span>').join('')}</span>
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function toggleCard(header){
+  const card = header.parentElement;
+  card.classList.toggle('open');
+}
+
+function unlockLayer(layerId, btn){
+  const el = document.getElementById(layerId);
+  if(el.classList.contains('locked')){
+    el.classList.remove('locked');
+    btn.textContent = '已解锁';
+    btn.classList.add('unlocked');
+    const state = JSON.parse(localStorage.getItem('theory_unlock')||'{}');
+    state[layerId] = true;
+    localStorage.setItem('theory_unlock', JSON.stringify(state));
+  } else {
+    el.classList.add('locked');
+    btn.textContent = layerId.startsWith('theory_')?'点击解锁理论':'点击解锁答题武器';
+    btn.classList.remove('unlocked');
+    const state = JSON.parse(localStorage.getItem('theory_unlock')||'{}');
+    delete state[layerId];
+    localStorage.setItem('theory_unlock', JSON.stringify(state));
+  }
+}
+
+render();
+</script>
+
+<script>
+var SESSION_KEY='chuansiji_session';
+var USERS_KEY='chuansiji_users';
+function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))}catch(e){return null}}
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||{}}catch(e){return{}}}
+function updateNav(){
+    var s=getSession();
+    var nav=document.getElementById('navRight');
+    if(!nav)return;
+    if(s){
+        var users=getUsers();
+        var u=users[s.username]||{level:1};
+        nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span style="color:#f5a623;font-size:12px">Lv.'+u.level+'</span><a href="profile.html" class="btn-profile">个人中心</a><button class="btn-logout nav-btn" onclick="doLogout()">退出</button></div>';
+    } else {
+        nav.innerHTML='<a href="auth.html" class="nav-btn btn-login">登录/注册</a>';
+    }
+}
+function doLogout(){
+    localStorage.removeItem(SESSION_KEY);
+    updateNav();
+    location.reload();
+}
+updateNav();
+</script>
+</body>
+</html>

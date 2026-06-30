@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 - 传思记</title>
+<link rel="stylesheet" href="/assets/design-system.css">
+<style>
+body{font-family:var(--font);background:var(--c-bg);color:var(--c-text);min-height:100vh;margin:0}
+.header{background:linear-gradient(135deg,var(--c-primary),var(--c-primary-2));color:#fff;padding:24px 0;text-align:center}
+.header h1{font-size:24px;margin:0}
+.header p{font-size:13px;opacity:.85;margin-top:4px}
+.wrap{max-width:1100px;margin:20px auto;padding:0 16px}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.stat-box{background:#fff;border-radius:var(--r-md);padding:18px;text-align:center;box-shadow:var(--sh-1)}
+.stat-box .val{font-size:28px;font-weight:700;color:var(--c-primary)}
+.stat-box .lbl{font-size:12px;color:var(--c-text-muted);margin-top:4px}
+.table-wrap{background:#fff;border-radius:var(--r-md);box-shadow:var(--sh-1);overflow-x:auto}
+.nav-user{color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.gate{text-align:center;padding:80px 20px;color:var(--c-text-muted)}
+@media(max-width:760px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav class="ds-nav">
+  <a href="/index.html" class="ds-nav__logo">传思记 · 后台</a>
+  <ul class="ds-nav__links">
+    <li><a href="/index.html">首页</a></li>
+    <li><a href="/profile.html">个人中心</a></li>
+  </ul>
+  <div class="ds-nav__right" id="navRight"></div>
+</nav>
+<div class="header"><h1>管理后台</h1><p>用户与学习数据管理</p></div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="stat-grid" id="stats"></div>
+  <div class="table-wrap">
+    <table class="ds-table">
+      <thead><tr><th>ID</th><th>用户名</th><th>角色</th><th>等级</th><th>经验</th><th>做题</th><th>正确率</th><th>注册时间</th><th>最后登录</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+<div class="gate" id="gate">校验权限中...</div>
+
+<script src="/assets/app.js"></script>
+<script>
+function tk(){return App.token();}
+function hdr(){return {Authorization:'Bearer '+tk(),'content-type':'application/json'};}
+function fmt(t){return t?new Date(t).toLocaleString('zh-CN'):'—';}
+
+function updateNav(){
+  var s=App.getSession();var nav=document.getElementById('navRight');
+  if(s){nav.innerHTML='<div class="nav-user"><span>'+s.username+'</span><span class="ds-badge ds-badge--danger">管理员</span><button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="doLogout()">退出</button></div>';}
+  else{nav.innerHTML='<a class="ds-btn ds-btn--primary ds-btn--sm" href="/auth.html">登录</a>';}
+}
+function doLogout(){App.logout();window.location.href='/index.html';}
+
+async function loadStats(){
+  var r=await fetch('/api/admin/stats',{headers:hdr()});
+  if(!r.ok)return;
+  var s=(await r.json()).stats;
+  var rate=s.total_done>0?Math.round(s.total_right/s.total_done*100):0;
+  document.getElementById('stats').innerHTML=
+    box(s.total_users,'总用户数')+box(s.active_7d,'7日活跃')+box(s.banned,'已封禁')+box(s.total_done,'全站做题')+box(rate+'%','全站正确率');
+}
+function box(v,l){return '<div class="stat-box"><div class="val">'+v+'</div><div class="lbl">'+l+'</div></div>';}
+
+async function loadUsers(){
+  var r=await fetch('/api/admin/users',{headers:hdr()});
+  if(!r.ok)return;
+  var users=(await r.json()).users;
+  var me=App.getSession().username;
+  var tb=document.getElementById('tbody');tb.innerHTML='';
+  users.forEach(function(u){
+    var rate=u.total_done>0?Math.round(u.total_right/u.total_done*100):0;
+    var roleBadge=u.role==='admin'?'<span class="ds-badge ds-badge--danger">管理员</span>':'<span class="ds-badge ds-badge--info">用户</span>';
+    var statusBadge=u.banned?'<span class="ds-badge ds-badge--danger">已封禁</span>':'<span class="ds-badge ds-badge--success">正常</span>';
+    var self=u.username===me;
+    var acts='<div class="act">';
+    if(!self){
+      acts+='<button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleBan('+u.id+','+(u.banned?0:1)+')">'+(u.banned?'解封':'封禁')+'</button>';
+      acts+='<button class="ds-btn ds-btn--ghost ds-btn--sm" onclick="toggleRole('+u.id+',\''+(u.role==='admin'?'user':'admin')+'\')">'+(u.role==='admin'?'降为用户':'设为管理')+'</button>';
+      acts+='<button class="ds-btn ds-btn--danger ds-btn--sm" onclick="delUser('+u.id+',\''+u.username+'\')">删除</button>';
+    }else{acts+='<span style="color:#aaa;font-size:12px">当前账号</span>';}
+    acts+='</div>';
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+u.id+'</td><td>'+u.username+'</td><td>'+roleBadge+'</td><td>Lv.'+u.level+'</td><td>'+u.xp+'</td><td>'+u.total_done+'</td><td>'+rate+'%</td><td>'+fmt(u.created_at)+'</td><td>'+fmt(u.last_login)+'</td><td>'+statusBadge+'</td><td>'+acts+'</td>';
+    tb.appendChild(tr);
+  });
+}
+
+async function toggleBan(id,banned){
+  await fetch('/api/admin/users/'+id,{method:'PATCH',headers:hdr(),body:JSON.stringify({banned:banned})});
+  loadUsers();loadStats();
+}
+async function toggleRole(id,role){
+  if(!confirm('确定将该用户角色改为「'+(role==='admin'?'管理员':'普通用户')+'」？'))return;
+  await fetch('/api/admin/users/'+id,{method:'PATCH',headers:hdr(),body:JSON.stringify({role:role})});
+  loadUsers();
+}
+async function delUser(id,name){
+  if(!confirm('确定删除用户「'+name+'」？该用户所有数据将被清除，不可恢复！'))return;
+  await fetch('/api/admin/users/'+id,{method:'DELETE',headers:hdr()});
+  loadUsers();loadStats();
+}
+
+(async function(){
+  if(!tk()){window.location.href='/auth.html';return;}
+  var r=await fetch('/api/me',{headers:hdr()});
+  if(!r.ok){window.location.href='/auth.html';return;}
+  var user=(await r.json()).user;
+  if(user.role!=='admin'){document.getElementById('gate').innerHTML='你不是管理员，无权访问。<br><br><a class="ds-btn ds-btn--primary" href="/index.html">返回首页</a>';return;}
+  document.getElementById('gate').style.display='none';
+  document.getElementById('app').style.display='block';
+  updateNav();
+  loadStats();
+  loadUsers();
+})();
+</script>
+</body>
+</html>
